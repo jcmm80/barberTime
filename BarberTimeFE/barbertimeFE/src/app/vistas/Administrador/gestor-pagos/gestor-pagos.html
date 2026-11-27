@@ -1,0 +1,141 @@
+<div class="gestor-pagos-container">
+  
+  <!-- ========================================== -->
+  <!-- VISTA 1: LISTADO DE PAGOS PENDIENTES       -->
+  <!-- ========================================== -->
+  <div *ngIf="!atencionSeleccionada" class="vista-listado">
+    <div class="header-controles">
+      <div>
+        <h2>Panel de Pagos Pendientes</h2>
+        <p class="subtitle">Atenciones finalizadas listas para cobro</p>
+      </div>
+      
+      <div class="filtros">
+        <div class="input-group">
+          <label>Fecha:</label>
+          <input type="date" [(ngModel)]="fechaSeleccionada" (change)="cargarPendientes()">
+        </div>
+        <div class="input-group">
+          <label>Hora:</label>
+          <input type="time" [(ngModel)]="filtroHora" (input)="aplicarFiltros()">
+        </div>
+        <div class="input-group">
+          <label>Cliente:</label>
+          <input type="text" placeholder="Buscar por nombre..." [(ngModel)]="filtroCliente" (input)="aplicarFiltros()">
+        </div>
+      </div>
+    </div>
+
+    <div class="lista-atenciones">
+      <div class="empty-state" *ngIf="atencionesFiltradas.length === 0">
+        <span class="icon">💸</span>
+        <p>No hay atenciones pendientes de pago para los filtros seleccionados.</p>
+      </div>
+
+      <div class="tarjeta-atencion" *ngFor="let at of atencionesFiltradas" (click)="seleccionarAtencion(at)">
+        <div class="info-principal">
+          <span class="badge">PENDIENTE</span>
+          <strong>{{ at.clienteNombre }}</strong>
+          <span class="hora">🕒 {{ at.horaFin?.substring(0,5) }}</span>
+        </div>
+        <div class="info-secundaria">
+          <span>Servicios: {{ at.detalles?.length || 0 }}</span>
+          <span class="ver-detalle">Ver factura ➔</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- VISTA 2: DETALLE Y FACTURACIÓN             -->
+  <!-- ========================================== -->
+  <div *ngIf="atencionSeleccionada" class="vista-detalle">
+    
+    <!-- Contenedor que se imprime -->
+    <div class="factura-container" id="factura-print">
+      
+      <div class="header-factura">
+        <div class="titulo-factura">
+          <h2>Facturación</h2>
+          <span class="estado-badge" [ngClass]="atencionSeleccionada.estado === 'FINALIZADA' ? 'pagada' : 'pendiente'">
+            {{ atencionSeleccionada.estado === 'FINALIZADA' ? 'PAGADA' : 'PENDIENTE' }}
+          </span>
+        </div>
+        <p><strong>Cliente:</strong> {{ atencionSeleccionada.clienteNombre }}</p>
+        <p><strong>Fecha:</strong> {{ atencionSeleccionada.fecha }}</p>
+      </div>
+
+      <table class="tabla-detalles">
+        <thead>
+          <tr>
+            <th>Servicio</th>
+            <th>Peluquero</th>
+            <th>Precio</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let det of atencionSeleccionada.detalles">
+            <td class="col-servicio">{{ det.servicioNombre }}</td>
+            <td>{{ det.peluqueroNombre }}</td>
+            <td>{{ det.precio | currency:'COP':'symbol':'1.0-0' }}</td>
+            <td class="col-estado">
+              <span class="badge-detalle">{{ det.estado }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Resumen de Totales -->
+      <div class="resumen-factura">
+        <div class="fila-resumen">
+          <span>Subtotal:</span>
+          <span>{{ calcularSubtotal() | currency:'COP':'symbol':'1.0-0' }}</span>
+        </div>
+        
+        <div class="fila-resumen descuento" *ngIf="atencionSeleccionada.descuento && atencionSeleccionada.descuento > 0">
+          <span>Descuento:</span>
+          <span>- {{ atencionSeleccionada.descuento | currency:'COP':'symbol':'1.0-0' }}</span>
+        </div>
+
+        <div class="fila-resumen total">
+          <span>Total a Pagar:</span>
+          <span>{{ calcularTotal() | currency:'COP':'symbol':'1.0-0' }}</span>
+        </div>
+      </div>
+
+      <!-- Información de Pago (Solo si ya fue pagada) -->
+      <div class="info-pago" *ngIf="atencionSeleccionada.estado === 'FINALIZADA'">
+        <p>✅ <strong>Pagado el:</strong> {{ atencionSeleccionada.fechaPago }} a las {{ atencionSeleccionada.horaPago?.substring(0,5) }}</p>
+      </div>
+    </div>
+
+    <!-- Botones de Acción -->
+    <div class="acciones-detalle no-print">
+      <button class="btn-volver" (click)="volverAListado()">
+        ⬅ Volver
+      </button>
+      
+      <div class="grupo-derecha">
+        <button class="btn-previsualizar" (click)="imprimirFactura()">
+          🖨️ Previsualizar
+        </button>
+        
+        <!-- Botón Confirmar (Solo si está pendiente) -->
+        <button class="btn-confirmar" 
+                *ngIf="atencionSeleccionada.estado === 'PENDIENTE_PAGO'" 
+                (click)="confirmarPago()">
+          ✔ Confirmar Pago
+        </button>
+        
+        <!-- Botón Imprimir (Solo si ya se pagó) -->
+        <button class="btn-imprimir" 
+                *ngIf="atencionSeleccionada.estado === 'FINALIZADA'" 
+                (click)="imprimirFactura()">
+          🖨️ Imprimir Factura
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

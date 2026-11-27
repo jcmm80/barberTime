@@ -1,0 +1,172 @@
+<div class="gestor-container">
+  <div class="header">
+    <h2>Gestión de Préstamos</h2>
+    <button class="btn-refresh" (click)="cargarPrestamos()">🔄 Actualizar</button>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button
+      *ngFor="let tab of tabs; trackBy: trackByTabId"
+      class="tab-btn"
+      [class.active]="tabActiva === tab.id"
+      (click)="cambiarTab(tab.id)">
+      {{ tab.label }}
+      <span class="badge-count" *ngIf="contarPorEstado(tab.id) > 0">
+        {{ contarPorEstado(tab.id) }}
+      </span>
+    </button>
+  </div>
+
+  <!-- TABLA -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Fecha</th>
+          <th>Peluquero ID</th>
+          <th>Concepto</th>
+          <th>Monto</th>
+          <th>Cuotas</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let p of prestamosFiltrados; trackBy: trackByPrestamoId">
+          <!-- Fila principal -->
+          <tr class="fila-prestamo"
+              [class.expandida]="prestamoExpandidoId === p.id"
+              (click)="toggleDetalle(p)">
+            <td>
+              <div class="id-cell">
+                <button class="btn-expand"
+                        [class.abierto]="prestamoExpandidoId === p.id"
+                        (click)="$event.stopPropagation(); toggleDetalle(p)"
+                        [title]="prestamoExpandidoId === p.id ? 'Ocultar cuotas' : 'Ver cuotas'">
+                  {{ prestamoExpandidoId === p.id ? '▾' : '▸' }}
+                </button>
+                <span>#{{ p.id }}</span>
+              </div>
+            </td>
+            <td>{{ p.fechaPrestamo | date:'dd/MM/yyyy' }}</td>
+            <td>{{ p.empleadoId || 'N/A' }}</td>
+            <td>{{ p.concepto }}</td>
+            <td>{{ p.montoTotal | currency:'COP':'symbol':'1.0-0' }}</td>
+            <td>
+              <span class="cuotas-info">{{ cuotasPagadas(p) }}/{{ p.numeroCuotas }}</span>
+            </td>
+            <td>
+              <span class="badge" [ngClass]="'badge-' + p.estado.toLowerCase()">
+                {{ p.estado }}
+              </span>
+            </td>
+            <td class="acciones" (click)="$event.stopPropagation()">
+              <ng-container *ngIf="p.estado === 'SOLICITADO'">
+                <button class="btn-aprobar" (click)="abrirModal(p, 'APROBAR')">✅ Aprobar</button>
+                <button class="btn-rechazar" (click)="abrirModal(p, 'RECHAZAR')">❌ Rechazar</button>
+              </ng-container>
+              <ng-container *ngIf="p.estado === 'ACTIVO'">
+                <button class="btn-abonar" (click)="abrirModalAbono(p)">💵 Abonar</button>
+              </ng-container>
+              <span *ngIf="p.estado !== 'SOLICITADO' && p.estado !== 'ACTIVO'" class="sin-acciones">—</span>
+            </td>
+          </tr>
+
+          <!-- Fila de detalle con las cuotas -->
+          <tr *ngIf="prestamoExpandidoId === p.id" class="fila-detalle">
+            <td colspan="8">
+              <div class="detalle-prestamo">
+                <div class="detalle-resumen">
+                  <span><strong>Cuotas pagadas:</strong> {{ cuotasPagadas(p) }} / {{ p.numeroCuotas }}</span>
+                  <span><strong>Total abonado:</strong> {{ abonadoTotal(p) | currency:'COP':'symbol':'1.0-0' }}</span>
+                  <span><strong>Saldo pendiente:</strong> {{ saldoPendiente(p) | currency:'COP':'symbol':'1.0-0' }}</span>
+                </div>
+
+                <div class="progreso">
+                  <div class="barra" [style.width.%]="progresoPago(p)"></div>
+                </div>
+
+                <table class="tabla-cuotas">
+                  <thead>
+                    <tr>
+                      <th>Cuota</th>
+                      <th>Valor</th>
+                      <th>Pagado</th>
+                      <th>Pendiente</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let c of getPlan(p); trackBy: trackByCuotaNumero"
+                        [class.cuota-pagada]="c.pagada"
+                        [class.cuota-siguiente]="c.esSiguiente"
+                        [class.cuota-parcial]="c.abonoParcial">
+                      <td>#{{ c.numero }}</td>
+                      <td>{{ c.valor | currency:'COP':'symbol':'1.0-0' }}</td>
+                      <td>{{ c.pagado | currency:'COP':'symbol':'1.0-0' }}</td>
+                      <td>{{ c.pendiente | currency:'COP':'symbol':'1.0-0' }}</td>
+                      <td>
+                        <span class="badge"
+                              [ngClass]="{
+                                'badge-saldado': c.estado === 'PAGADA',
+                                'badge-parcial': c.estado === 'ABONO_PARCIAL',
+                                'badge-activo':  c.estado === 'PENDIENTE'
+                              }">
+                          {{ c.estado }}
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+
+        <tr *ngIf="prestamosFiltrados.length === 0">
+          <td colspan="8" class="no-data">No hay préstamos en esta categoría.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- MODAL CONFIRMACIÓN (Aprobar/Rechazar) -->
+  <div class="modal-overlay" *ngIf="mostrarModal" (click)="cerrarModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <h3 [ngClass]="accionSeleccionada === 'APROBAR' ? 'text-success' : 'text-danger'">
+        {{ accionSeleccionada === 'APROBAR' ? '✅ Confirmar Aprobación' : '❌ Confirmar Rechazo' }}
+      </h3>
+
+      <p>¿Estás seguro de que deseas
+        <strong>{{ accionSeleccionada === 'APROBAR' ? 'aprobar' : 'rechazar' }}</strong>
+        esta solicitud de préstamo?</p>
+
+      <div class="modal-detalle" *ngIf="prestamoSeleccionado">
+        <p><span>ID Préstamo:</span> <strong>#{{ prestamoSeleccionado.id }}</strong></p>
+        <p><span>Concepto:</span> <strong>{{ prestamoSeleccionado.concepto }}</strong></p>
+        <p><span>Monto:</span> <strong>{{ prestamoSeleccionado.montoTotal | currency:'COP':'symbol':'1.0-0' }}</strong></p>
+        <p><span>Cuotas:</span> <strong>{{ prestamoSeleccionado.numeroCuotas }}</strong></p>
+      </div>
+
+      <div class="modal-acciones">
+        <button class="btn-secondary" (click)="cerrarModal()" [disabled]="procesando">Cancelar</button>
+        <button
+          [ngClass]="accionSeleccionada === 'APROBAR' ? 'btn-primary' : 'btn-danger'"
+          (click)="confirmarAccion()"
+          [disabled]="procesando">
+          {{ procesando ? 'Procesando...' : 'Sí, confirmar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE ABONO (Componente Hijo) -->
+  <app-gestor-abonos
+    *ngIf="mostrarModalAbono && prestamoParaAbono"
+    [prestamo]="prestamoParaAbono"
+    (cerrar)="cerrarModalAbono()"
+    (abonoGuardado)="onAbonoGuardado()">
+  </app-gestor-abonos>
+</div>

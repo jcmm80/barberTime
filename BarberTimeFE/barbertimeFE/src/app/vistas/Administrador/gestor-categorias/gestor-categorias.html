@@ -1,0 +1,79 @@
+<div class="gestor-container">
+  <!-- Encabezado -->
+  <div class="header-section">
+    <h2>Gestión de Categorías</h2>
+    <p>Administra las categorías disponibles para tu peluquería.</p>
+  </div>
+  <div class="alert success" *ngIf="mensajeExito">{{ mensajeExito }}</div>
+  <div class="alert error" *ngIf="mensajeError">{{ mensajeError }}</div>
+  <!-- Layout de 2 columnas -->
+  <div class="grid-layout">
+    
+    <!-- COLUMNA IZQUIERDA: Tarjeta del Formulario -->
+    <div class="card">
+      <h3>{{ editando ? 'Editar Categoría' : 'Añadir Nueva Categoría' }}</h3>
+      
+      <!-- AQUÍ ESTABA EL ERROR: Faltaba [formGroup] y (ngSubmit) -->
+      <form [formGroup]="categoriaForm" (ngSubmit)="guardarCategoria()">
+        <div class="form-group">
+          <label for="desc-cat">Descripción</label>
+          <!-- AQUÍ ESTABA EL ERROR: Faltaba formControlName -->
+          <input 
+            type="text" 
+            id="desc-cat" 
+            class="form-control" 
+            formControlName="descripcion" 
+            placeholder="Ej: Cuidado Capilar, Accesorios..."
+          >
+          <!-- Pequeño texto de ayuda, cambia a rojo si es inválido -->
+          <small class="help-text" [style.color]="categoriaForm.get('descripcion')?.invalid && categoriaForm.get('descripcion')?.touched ? 'red' : '#64748b'">
+            La descripción es requerida (mín. 3 letras).
+          </small>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" [disabled]="categoriaForm.invalid">
+            {{ editando ? 'Actualizar Categoría' : 'Guardar Categoría' }}
+          </button>
+          <button type="button" class="btn-cancel" *ngIf="editando" (click)="cancelarEdicion()">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- COLUMNA DERECHA: Tarjeta de la Tabla -->
+    <div class="card">
+      <h3>Listado de Categorías</h3>
+      
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Descripción</th>
+              <th style="text-align: right;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Mostrar mensaje si no hay categorías -->
+            <tr *ngIf="categorias.length === 0">
+              <td colspan="3" class="text-center">No hay categorías registradas para esta peluquería.</td>
+            </tr>
+            
+            <!-- Recorrer las categorías reales -->
+            <tr *ngFor="let cat of categorias">
+              <td>{{ cat.id }}</td>
+              <td>{{ cat.descripcion }}</td>
+              <td style="text-align: right;">
+                <button class="btn-icon" (click)="editarCategoria(cat)" title="Editar">✏️</button>
+                <button class="btn-icon delete" (click)="eliminarCategoria(cat.id)" title="Eliminar">🗑️</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,95 @@
+<div class="mobile-app-layout">
+  
+  <!-- 🔥 HEADER MORADO: Solo se muestra estrictamente en "Buscar" o en la "Agenda de un negocio" -->
+  @if (!negocioActivoId && activeTab === 'buscar') {
+    <header class="app-header">
+      <div class="header-content">
+        <h1>Descubre tu Estilo</h1>
+        <p class="current-date">Encuentra los mejores centros de belleza cerca de ti.</p>
+      </div>
+    </header>
+  }
+
+  <!-- 🔥 HEADER NEGRO: Solo se muestra cuando se selecciona un negocio -->
+  @if (negocioActivoId) {
+    <header class="app-header header-agenda">
+      <div class="header-content">
+        <div class="agenda-header">
+          <button class="btn-back" (click)="volverAlMarketplace()">← Volver</button>
+          <h1>{{ negocioActivoNombre }}</h1>
+          <p class="current-date">Selecciona un horario disponible</p>
+        </div>
+      </div>
+    </header>
+  }
+
+  <!-- ÁREA CENTRAL DE CONTENIDO -->
+  <main class="app-content" [class.no-padding]="negocioActivoId">
+    
+    <!-- VISTA 1: MARKETPLACE -->
+    @if (!negocioActivoId && activeTab === 'buscar') {
+      <div class="marketplace-view">
+        <div class="search-container">
+          <input type="text" [(ngModel)]="filtroBusqueda" (input)="filtrarCentros()" placeholder="🔍 Buscar spa, barbería, salón..." class="search-input">
+        </div>
+
+        <div class="business-grid">
+          @for (centro of centrosFiltrados; track centro.id) {
+            <div class="business-card" (click)="seleccionarNegocio(centro)">
+              <div class="card-image" [style.background-image]="'url(https://picsum.photos/seed/' + centro.id + '/400/200)'">
+                <span class="badge-type">Centro de Belleza</span>
+              </div>
+              <div class="card-info">
+                <h3>{{ centro.nombre }}</h3>
+                <p class="address">📍 {{ centro.direccion || 'Dirección no disponible' }}</p>
+                <div class="rating">
+                  <span>⭐ 4.8</span> <span class="reviews">(120 reseñas)</span>
+                </div>
+              </div>
+            </div>
+          } @empty {
+            <div class="empty-state"><p>No se encontraron centros de belleza.</p></div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- VISTA 2: LÍNEA DE TIEMPO DEL NEGOCIO SELECCIONADO -->
+    @if (negocioActivoId) {
+      <div class="agenda-view">
+        <app-panel-eventos [peluqueriaIdInput]="negocioActivoId"></app-panel-eventos>
+      </div>
+    }
+
+    <!-- VISTA 3: HISTÓRICO -->
+    @if (!negocioActivoId && activeTab === 'historico') {
+      <div class="placeholder-view">
+        <div class="icon">📋</div>
+        <h2>Mi Histórico</h2>
+        <p>Aquí aparecerán tus citas pasadas.</p>
+      </div>
+    }
+
+    <!-- VISTA 4: PERFIL -->
+    @if (!negocioActivoId && activeTab === 'perfil') {
+      <app-perfil-cliente></app-perfil-cliente>
+    }
+
+  </main>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+  @if (!negocioActivoId) {
+    <nav class="bottom-nav">
+      <button class="nav-item" [class.active]="activeTab === 'buscar'" (click)="cambiarTab('buscar')">
+        <span class="nav-icon">🔍</span><span class="nav-label">Buscar</span>
+      </button>
+      <button class="nav-item" [class.active]="activeTab === 'historico'" (click)="cambiarTab('historico')">
+        <span class="nav-icon">📋</span><span class="nav-label">Histórico</span>
+      </button>
+      <button class="nav-item" [class.active]="activeTab === 'perfil'" (click)="cambiarTab('perfil')">
+        <span class="nav-icon">👤</span><span class="nav-label">Mi Perfil</span>
+      </button>
+    </nav>
+  }
+
+</div>

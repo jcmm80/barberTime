@@ -1,0 +1,95 @@
+<div class="gestor-wrapper">
+  <header class="page-header">
+    <h2>Gestión de Proveedores</h2>
+    <button class="btn-agregar" (click)="abrirFormularioCrear()">
+      <span class="icon">+</span> Nuevo Proveedor
+    </button>
+  </header>
+
+  <div class="panel tabla-panel">
+    <div class="table-responsive" *ngIf="proveedores().length > 0; else sinProveedores">
+      <table class="tabla-datos">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>NIT / Documento</th>
+            <th>Contacto</th>
+            <th>Estado</th>
+            <th width="120" style="text-align: center;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of proveedores(); let i = index">
+            <td>{{ i + 1 }}</td>
+            <td class="font-bold">{{ p.nombre }}</td>
+            <td>{{ p.nit_documento }}</td>
+            <td>{{ p.contacto_nombre }}</td>
+            <td>
+              <span class="badge" [class.activo]="p.estado === 'Activo'" [class.inactivo]="p.estado !== 'Activo'">
+                {{ p.estado }}
+              </span>
+            </td>
+            <td class="acciones-tabla">
+              <button class="btn-accion edit" (click)="abrirFormularioEditar(p)" title="Editar">
+                ✏️
+              </button>
+              <button class="btn-accion delete" (click)="eliminarProveedor(p)" title="Eliminar">
+                🗑️
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #sinProveedores>
+      <div class="empty-state">
+        <span class="icon-empty">🏭</span>
+        <p>No hay proveedores registrados para esta sede.</p>
+      </div>
+    </ng-template>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" *ngIf="mostrarFormulario()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>{{ proveedorEditando() ? 'Editar Proveedor' : 'Nuevo Proveedor' }}</h3>
+    </div>
+    <div class="modal-body">
+      <label>
+        Nombre de la Empresa
+        <input type="text" placeholder="Ej. Distribuidora ABC"
+               [ngModel]="nuevoProveedor().nombre"
+               (ngModelChange)="nuevoProveedor.update(v => ({...v, nombre: $event}))" />
+      </label>
+      <label>
+        NIT / Documento
+        <input type="text" placeholder="Ej. 900.123.456-7"
+               [ngModel]="nuevoProveedor().nit_documento"
+               (ngModelChange)="nuevoProveedor.update(v => ({...v, nit_documento: $event}))" />
+      </label>
+      <label>
+        Nombre de Contacto
+        <input type="text" placeholder="Ej. Carlos Pérez"
+               [ngModel]="nuevoProveedor().contacto_nombre"
+               (ngModelChange)="nuevoProveedor.update(v => ({...v, contacto_nombre: $event}))" />
+      </label>
+      <label>
+        Estado
+        <select [ngModel]="nuevoProveedor().estado"
+                (ngModelChange)="nuevoProveedor.update(v => ({...v, estado: $event}))">
+          <option value="Activo">Activo</option>
+          <option value="Inactivo">Inactivo</option>
+        </select>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancelar" (click)="cancelarFormulario()">Cancelar</button>
+      <button class="btn-guardar" (click)="guardarProveedor()">
+        {{ proveedorEditando() ? 'Actualizar' : 'Guardar' }}
+      </button>
+    </div>
+  </div>
+</div>

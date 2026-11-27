@@ -1,0 +1,72 @@
+<div class="gestor-container">
+    <div class="header-section">
+        <h2>Configuración de Horarios</h2>
+        <p>Selecciona un día para configurar sus turnos de apertura y cierre.</p>
+    </div>
+
+    <!-- GRID DE DÍAS (Botones) -->
+    <div class="days-grid">
+        <button *ngFor="let d of diasSemana" class="day-btn" [class.active]="diaSeleccionado === d.value"
+            (click)="seleccionarDia(d.value)">
+            {{ d.label }}
+        </button>
+    </div>
+
+    <div *ngIf="mensajeExito" class="alert success">{{ mensajeExito }}</div>
+    <div *ngIf="mensajeError" class="alert error">{{ mensajeError }}</div>
+
+    <div class="grid-layout">
+
+        <!-- COLUMNA IZQUIERDA: FORMULARIO -->
+        <div class="card form-section">
+            <h3>Añadir Turno para {{ diaSeleccionado | titlecase }}</h3>
+
+            <form (ngSubmit)="guardarHorario()" #horarioForm="ngForm">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Hora Apertura *</label>
+                        <input type="time" name="horaApertura" [(ngModel)]="nuevoHorario.horaApertura" required
+                            class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Hora Cierre *</label>
+                        <input type="time" name="horaCierre" [(ngModel)]="nuevoHorario.horaCierre" required
+                            class="form-control">
+                    </div>
+                </div>
+
+                <p class="helper-text">💡 Tip: Para cerrar por almuerzo, crea un turno en la mañana (08:00 a 12:00) y
+                    otro en la tarde (14:00 a 19:00).</p>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary" [disabled]="!horarioForm.valid">
+                        Registrar Horario
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- COLUMNA DERECHA: TURNOS DEL DÍA -->
+        <div class="card list-section">
+            <h3>Turnos del {{ diaSeleccionado | titlecase }}</h3>
+
+            <div class="turnos-grid">
+                <div class="turno-card" *ngFor="let h of horariosDelDia">
+                    <div class="turno-info">
+                        <span class="time">{{ h.horaApertura.substring(0,5) }}</span>
+                        <span class="arrow">→</span>
+                        <span class="time">{{ h.horaCierre.substring(0,5) }}</span>
+                    </div>
+                    <button class="btn-icon delete" (click)="eliminarHorario(h.id)" title="Eliminar">🗑️</button>
+                </div>
+
+                <div *ngIf="horariosDelDia.length === 0" class="no-results">
+                    <p>No hay turnos configurados para este día.</p>
+                    <small>Si la peluquería está cerrada este día, no agregues ningún turno.</small>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>

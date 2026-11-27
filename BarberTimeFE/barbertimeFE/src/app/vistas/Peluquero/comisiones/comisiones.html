@@ -1,0 +1,88 @@
+<div class="comisiones-container">
+  <div class="header">
+    <h2>Mis Comisiones</h2>
+    <p class="subtitle">Hola {{ nombrePeluquero }}, tu porcentaje de comisión es del <strong>{{ comisionPorcentaje }}%</strong></p>
+  </div>
+
+  <!-- Tarjetas de Resumen -->
+  <div class="cards-resumen">
+    <div class="card">
+      <div class="icon">💵</div>
+      <div class="info">
+        <span class="label">Ganancia Hoy</span>
+        <span class="value">{{ comisionHoy | currency:'COP':'symbol':'1.0-0' }}</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="icon">📅</div>
+      <div class="info">
+        <span class="label">Ganancia del Mes</span>
+        <span class="value">{{ comisionMes | currency:'COP':'symbol':'1.0-0' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-layout">
+    <!-- Grid de Días -->
+    <div class="table-container days-table">
+      <h3>Historial de Días</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Atenciones</th>
+            <th>Comisión Ganada</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let dia of resumenDias" 
+              [class.selected]="diaSeleccionado?.fecha === dia.fecha"
+              (click)="seleccionarDia(dia)">
+            <td>{{ dia.fecha | date:'EEEE, d MMM yyyy' }}</td>
+            <td><span class="badge">{{ dia.totalAtenciones }}</span></td>
+            <td class="amount">{{ dia.totalComision | currency:'COP':'symbol':'1.0-0' }}</td>
+          </tr>
+          <tr *ngIf="resumenDias.length === 0">
+            <td colspan="3" class="no-data">No hay comisiones registradas aún.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Detalle de Atenciones del Día Seleccionado -->
+    <div class="table-container details-table" *ngIf="diaSeleccionado">
+      <h3>Detalles del {{ diaSeleccionado.fecha | date:'d MMM yyyy' }}</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Hora</th>
+            <th>Cliente</th>
+            <th>Servicios Prestados</th>
+            <th>Valor Base</th>
+            <th>Mi Comisión</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let atencion of diaSeleccionado.atenciones">
+            <td>{{ atencion.horaInicio }}</td>
+            <td>{{ atencion.clienteNombre }}</td>
+            <td>
+              <ul class="lista-servicios">
+                <li *ngFor="let det of atencion.detalles | slice:0">
+                  <ng-container *ngIf="det.peluqueroId === peluqueroId">
+                    {{ det.servicioNombre }} 
+                  </ng-container>
+                </li>
+              </ul>
+            </td>
+            <td>{{ calcularValorServicio(atencion) | currency:'COP':'symbol':'1.0-0' }}</td>
+            <!-- 🔥 CAMBIO AQUÍ: Usamos el método del TS -->
+            <td class="amount text-success">
+              {{ calcularComisionAtencion(atencion) | currency:'COP':'symbol':'1.0-0' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

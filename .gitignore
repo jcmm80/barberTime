@@ -1,0 +1,24 @@
+# Dependencias y compilados (Frontend / Node / Angular)
+node_modules/
+dist/
+.angular/
+out-tsc/
+*.log
+
+# Dependencias y compilados (Backend / Maven / Java)
+target/
+*.class
+*.jar
+*.war
+.idea/
+*.iml
+
+# Entorno y secretos
+.env
+.env.local
+application-local.yml
+application-local.properties
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

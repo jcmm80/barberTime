@@ -1,0 +1,45 @@
+<div class="dashboard-layout">
+  
+  <!-- MENÚ LATERAL -->
+  <aside class="sidebar">
+    <div class="brand">
+      <h2>BarberTime</h2>
+      <span class="role-badge">Super Usuario</span>
+    </div>
+
+    <nav class="menu">
+      <!-- Opción 1: Peluquerías -->
+      <a routerLink="/gui-super/peluquerias" 
+         routerLinkActive="active" 
+         class="menu-item">
+        🏢 Gestor de Peluquerías
+      </a>
+
+      <!-- Opción 2: Administradores -->
+      <a routerLink="/gui-super/administradores" 
+         routerLinkActive="active" 
+         class="menu-item">
+        👨‍💼 Gestor de Administradores
+      </a>
+
+      <!-- Opción 3: Licencias -->
+      <a routerLink="/gui-super/licencias" 
+         routerLinkActive="active" 
+         class="menu-item">
+        📜 Gestor de Licencias
+      </a>
+    </nav>
+
+    <div class="user-info">
+      <p>{{ usuario?.email }}</p>
+      <button (click)="cerrarSesion()" class="btn-logout">Cerrar Sesión</button>
+    </div>
+  </aside>
+
+  <!-- ÁREA PRINCIPAL DONDE SE CARGAN LAS VISTAS -->
+  <main class="content-area">
+    <!-- Aquí Angular inyecta GestorPeluqueria, GestorAdministradores o GestorLicencias -->
+    <router-outlet></router-outlet>
+  </main>
+
+</div>

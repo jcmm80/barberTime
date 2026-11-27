@@ -1,0 +1,28 @@
+<div *ngIf="peluqueriaId" class="linea-tiempo-container">
+  <!-- Escuchamos el evento del panel -->
+  <app-panel-eventos [peluqueriaIdInput]="peluqueriaId" (celdaSeleccionada)="onCeldaSeleccionada($event)">
+  </app-panel-eventos>
+</div>
+
+<div *ngIf="!peluqueriaId" class="loading-container">
+  <p>⏳ Cargando información de la sede...</p>
+</div>
+
+<!-- MODAL 1: CREAR ATENCIÓN -->
+<div class="modal-backdrop" *ngIf="mostrarModalCrear">
+  <div class="modal-content">
+    <app-gestor-atencion [datosCelda]="datosCelda" [peluqueriaId]="peluqueriaId" (cerrar)="cerrarModal($event)">
+    </app-gestor-atencion>
+  </div>
+</div>
+
+<!-- MODAL 2: FINALIZAR ATENCIÓN -->
+<div class="modal-backdrop" *ngIf="mostrarModalFinalizar">
+  <!-- Usamos un ancho máximo más pequeño porque este formulario es más corto -->
+  <div class="modal-content" style="max-width: 400px;">
+    <!-- Añade el input [usuarioActualId] -->
+    <app-finalizar-atencion *ngIf="mostrarModalFinalizar" [datosAtencion]="datosCelda"
+      [usuarioActualId]="usuarioActualId" (cerrar)="cerrarModal($event)">
+    </app-finalizar-atencion>
+  </div>
+</div>

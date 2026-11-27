@@ -1,0 +1,126 @@
+<div class="perfil-container">
+  
+  <header class="perfil-header">
+    <h1>Mi Perfil</h1>
+    <p>Actualiza tus datos personales y ubicación.</p>
+  </header>
+
+  @if (cargando) {
+    <div class="loading-state">⏳ Cargando tu información...</div>
+  } @else {
+    <form [formGroup]="perfilForm" (ngSubmit)="guardarCambios()" class="perfil-form">
+      
+      @if (mensajeExito) { <div class="alert success">✅ {{ mensajeExito }}</div> }
+      @if (mensajeError) { <div class="alert error">⚠️ {{ mensajeError }}</div> }
+
+      <!-- SECCIÓN: DATOS DE LA CUENTA -->
+      <section class="form-section">
+        <h2>Datos de la Cuenta</h2>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Usuario (Login)</label>
+            <input type="text" formControlName="login" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Contraseña</label>
+            <input type="password" formControlName="password" placeholder="Dejar en blanco para no cambiar" class="form-control">
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN: DATOS PERSONALES -->
+      <section class="form-section">
+        <h2>Datos Personales</h2>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre</label>
+            <input type="text" formControlName="nombre" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Apellido</label>
+            <input type="text" formControlName="apellido" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Identificación / Cédula</label>
+            <input type="text" formControlName="identificacion" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Fecha de Nacimiento</label>
+            <input type="date" formControlName="fechaNacimiento" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tipo de Cabello</label>
+            <select formControlName="tipoCabello" class="form-control">
+              <option value="">Selecciona...</option>
+              <option value="Liso">Liso</option>
+              <option value="Ondulado">Ondulado</option>
+              <option value="Rizado">Rizado</option>
+              <option value="Afro">Afro</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN: CONTACTO -->
+      <section class="form-section">
+        <h2>Información de Contacto</h2>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Correo Electrónico</label>
+            <input type="email" formControlName="email" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Teléfono</label>
+            <input type="tel" formControlName="telefono" class="form-control">
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN: UBICACIÓN -->
+      <section class="form-section">
+        <h2>Mi Ubicación</h2>
+        <p class="hint">Usaremos esto para mostrarte los centros de belleza más cercanos.</p>
+        
+        <div class="form-group">
+          <label>Dirección</label>
+          <input type="text" formControlName="direccion" class="form-control">
+        </div>
+
+        <button type="button" class="btn-geoloc" (click)="obtenerUbicacionActual()">
+          📍 Usar mi ubicación actual
+        </button>
+
+        <div class="map-container">
+          <div class="coordinates">
+            <span>Lat: {{ perfilForm.get('latitud')?.value || 'N/A' }}</span>
+            <span>Lng: {{ perfilForm.get('longitud')?.value || 'N/A' }}</span>
+          </div>
+          
+          @if (mapaUrl) {
+            <iframe width="100%" height="200" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" [src]="mapaUrl"></iframe>
+          } @else {
+            <div class="map-placeholder">
+              <p>No has guardado una ubicación aún.</p>
+            </div>
+          }
+        </div>
+      </section>
+
+      <div class="sticky-footer">
+        <button type="submit" class="btn-save" [disabled]="guardando || perfilForm.invalid">
+          {{ guardando ? 'Guardando...' : 'Guardar Cambios' }}
+        </button>
+      </div>
+
+    </form>
+  }
+</div>

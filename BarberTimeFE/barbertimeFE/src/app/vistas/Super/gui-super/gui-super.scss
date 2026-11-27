@@ -1,0 +1,78 @@
+.dashboard-layout {
+  display: flex;
+  height: 100vh;
+  background-color: #f4f6f9;
+}
+
+.sidebar {
+  width: 260px;
+  background-color: #1e293b;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0;
+
+  .brand {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid #334155;
+    text-align: center;
+    
+    .role-badge {
+      background-color: #ef4444;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+  }
+
+  .menu {
+    display: flex;
+    flex-direction: column;
+    margin-top: 20px;
+    flex-grow: 1;
+
+    .menu-item {
+      padding: 15px 20px;
+      color: #cbd5e1;
+      text-decoration: none;
+      transition: all 0.3s;
+      font-size: 16px;
+
+      &:hover {
+        background-color: #334155;
+        color: white;
+      }
+
+      &.active {
+        background-color: #3b82f6; // Azul cuando está seleccionado
+        color: white;
+        border-left: 4px solid #ffffff;
+      }
+    }
+  }
+
+  .user-info {
+    padding: 20px;
+    border-top: 1px solid #334155;
+    text-align: center;
+
+    .btn-logout {
+      width: 100%;
+      padding: 10px;
+      background-color: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+
+      &:hover { background-color: #dc2626; }
+    }
+  }
+}
+
+.content-area {
+  flex-grow: 1;
+  padding: 30px;
+  overflow-y: auto;
+}

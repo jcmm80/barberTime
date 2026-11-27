@@ -1,0 +1,123 @@
+<div class="gestor-container">
+    <div class="header-section">
+        <h2>Configuración de Agenda de Cubículos</h2>
+        <p>Selecciona los cubículos y bloquea franjas horarias por mantenimiento, almuerzo u otros motivos.</p>
+    </div>
+
+    <div *ngIf="mensajeExito" class="alert success">{{ mensajeExito }}</div>
+    <div *ngIf="mensajeError" class="alert error">{{ mensajeError }}</div>
+
+    <div class="grid-layout">
+
+        <!-- COLUMNA IZQUIERDA: FORMULARIO -->
+        <div class="card form-section">
+            <h3>1. Configurar Bloqueo</h3>
+
+            <form (ngSubmit)="guardarAgenda()" #agendaForm="ngForm">
+                <div class="form-group">
+                    <label>Fecha del bloqueo *</label>
+                    <input type="date" name="fecha" [(ngModel)]="nuevaAgenda.fecha" required class="form-control">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Hora Inicio *</label>
+                        <input type="time" name="horaInicio" [(ngModel)]="nuevaAgenda.horaInicio" required
+                            class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Hora Fin *</label>
+                        <input type="time" name="horaFin" [(ngModel)]="nuevaAgenda.horaFin" required
+                            class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Motivo *</label>
+                    <select name="motivo" [(ngModel)]="nuevaAgenda.motivo" required class="form-control">
+                        <option value="Mantenimiento">Mantenimiento</option>
+                        <option value="Almuerzo">Almuerzo</option>
+                        <option value="No disponible">No disponible</option>
+                        <option value="Cita Externa">Cita Externa / Otro</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary"
+                        [disabled]="agendaForm.invalid || cubiculosSeleccionados.length === 0">
+                        Agendar a {{ cubiculosSeleccionados.length }} Cubículo(s)
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- COLUMNA DERECHA: SELECCIÓN DE CUBÍCULOS -->
+        <div class="card selection-section">
+            <div class="selection-header">
+                <h3>2. Seleccionar Cubículos</h3>
+                <button type="button" class="btn-text" (click)="seleccionarTodos()">
+                    {{ cubiculosSeleccionados.length === cubiculos.length ? 'Deseleccionar todos' : 'Seleccionar todos'
+                    }}
+                </button>
+            </div>
+
+            <div class="cubiculos-grid">
+                <div *ngFor="let c of cubiculos" class="cubiculo-card" [class.selected]="isCubiculoSeleccionado(c.id)"
+                    (click)="toggleCubiculo(c.id)">
+                    <div class="check" *ngIf="isCubiculoSeleccionado(c.id)">✅</div>
+                    <div class="info">
+                        <h4>{{ c.codigo }}</h4>
+                        <p>{{ c.nombre }}</p>
+                    </div>
+                </div>
+                <div *ngIf="cubiculos.length === 0" class="no-results">
+                    No hay cubículos registrados.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLA DE AGENDAS -->
+    <div class="card table-section" style="margin-top: 20px;">
+        <div class="table-header">
+            <h3>Agendas Creadas</h3>
+            <div class="filters">
+                <input type="date" [(ngModel)]="filtroFecha" (change)="cargarAgendas()"
+                    class="form-control form-control-sm">
+                <select [(ngModel)]="filtroCubiculoId" class="form-control form-control-sm">
+                    <option [value]="0">Todos los cubículos</option>
+                    <option *ngFor="let c of cubiculos" [value]="c.id">{{ c.codigo }}</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cubículo</th>
+                        <th>Fecha</th>
+                        <th>Horario</th>
+                        <th>Motivo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let a of agendasFiltradas">
+                        <td><strong>{{ a.nombreCubiculo }}</strong></td>
+                        <td>{{ a.fecha }}</td>
+                        <td>{{ a.horaInicio.substring(0,5) }} - {{ a.horaFin.substring(0,5) }}</td>
+                        <td><span class="badge badge-secondary">{{ a.motivo }}</span></td>
+                        <td>
+                            <button class="btn-icon delete" (click)="eliminarAgenda(a.id)" title="Eliminar">🗑️</button>
+                        </td>
+                    </tr>
+                    <tr *ngIf="agendasFiltradas.length === 0">
+                        <td colspan="5" class="text-center">No hay agendas registradas para los filtros seleccionados.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

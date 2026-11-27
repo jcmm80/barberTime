@@ -1,0 +1,257 @@
+.gestor-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+
+  .header-section {
+    margin-bottom: 20px;
+    h2 { color: #333; margin-bottom: 5px; }
+    p { color: #666; }
+  }
+
+  .alert {
+    padding: 10px 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    &.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    &.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+  }
+
+  .grid-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .card {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    
+    h3 { margin-top: 0; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+  }
+
+  // --- ESTILOS DEL FORMULARIO ---
+  .form-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+    .form-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      label { font-size: 0.9rem; margin-bottom: 5px; font-weight: 500; }
+      .form-control {
+        padding: 8px 12px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 1rem;
+        &:focus { outline: none; border-color: #007bff; }
+      }
+    }
+  }
+
+  .selected-sede {
+    background-color: #e8f5e9;
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+    color: #2e7d32;
+    border-left: 4px solid #4caf50;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 10px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    &:hover { background-color: #0056b3; }
+  }
+
+  // --- ESTILOS DE LA LISTA (BUSCADOR) ---
+  .search-box {
+    margin-bottom: 15px;
+    .search-input {
+      width: 100%;
+      padding: 10px 15px;
+      border: 1px solid #ccc;
+      border-radius: 20px; // Estilo píldora
+      font-size: 1rem;
+      box-sizing: border-box;
+      &:focus { outline: none; border-color: #007bff; box-shadow: 0 0 0 3px rgba(0,123,255,0.1); }
+    }
+  }
+
+  .peluquerias-list {
+    max-height: 400px; // Para que no crezca infinitamente
+    overflow-y: auto;
+    border: 1px solid #eee;
+    border-radius: 4px;
+    
+    .peluqueria-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 15px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      
+      &:hover { background-color: #f8f9fa; }
+      
+      &.selected {
+        background-color: #e3f2fd;
+        border-left: 4px solid #2196f3;
+      }
+
+      .info {
+        h4 { margin: 0 0 5px 0; color: #333; font-size: 1rem; }
+        p { margin: 0; color: #666; font-size: 0.85rem; }
+      }
+      
+      .indicator {
+        color: #4caf50;
+        font-size: 1.2rem;
+      }
+    }
+    
+    .no-results {
+      padding: 20px;
+      text-align: center;
+      color: #888;
+    }
+  }
+}
+
+// Responsive para móviles
+@media (max-width: 768px) {
+  .gestor-container .grid-layout {
+    grid-template-columns: 1fr; // Una sola columna
+  }
+}
+
+// --- ESTILOS DE LA TABLA ---
+.table-section {
+  margin-top: 30px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); // Sombra suave
+  padding: 20px;
+  border: 1px solid #f0f0f0;
+
+  h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #2c3e50;
+    font-size: 1.25rem;
+    font-weight: 600;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 12px;
+  }
+
+  .alert.info {
+    background-color: #e3f2fd;
+    color: #1976d2;
+    border: 1px solid #bbdefb;
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+  }
+
+  .table-responsive {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate; // Para que funcionen los bordes redondeados
+    border-spacing: 0;
+    text-align: left;
+
+    // Cabecera de la tabla
+    th {
+      background-color: #f8fafc;
+      color: #64748b;
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 15px;
+      border-bottom: 2px solid #e2e8f0;
+      
+      &:first-child { border-top-left-radius: 8px; }
+      &:last-child { border-top-right-radius: 8px; }
+    }
+
+    // Celdas de datos
+    td {
+      padding: 15px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #334155;
+      font-size: 0.95rem;
+      vertical-align: middle;
+    }
+
+    // Filas (Efecto Hover)
+    tbody tr {
+      transition: background-color 0.2s ease;
+      
+      &:hover {
+        background-color: #f8fafc; // Color al pasar el mouse
+      }
+      
+      &:last-child td {
+        border-bottom: none; // Quitar el borde a la última fila
+      }
+    }
+
+    // Estilos para la columna del Nombre
+    td strong {
+      color: #1e293b;
+      font-size: 1rem;
+    }
+
+    // Estilo tipo "Pastilla" para el código
+    .badge {
+      display: inline-block;
+      background-color: #e0f2fe; // Azul muy claro
+      color: #0284c7; // Azul oscuro
+      padding: 4px 10px;
+      border-radius: 20px; // Bordes muy redondeados
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: monospace; // Letra tipo código
+      letter-spacing: 0.5px;
+    }
+
+    // Texto para cuando no hay datos
+    .text-center {
+      text-align: center;
+      color: #94a3b8;
+      font-style: italic;
+      padding: 30px 15px;
+      background-color: #f8fafc;
+      border-radius: 8px;
+    }
+  }
+}
+
+// --- Ajuste Responsivo ---
+@media (max-width: 768px) {
+  .table-section {
+    padding: 15px;
+    
+    table {
+      th, td {
+        padding: 10px;
+      }
+    }
+  }
+}

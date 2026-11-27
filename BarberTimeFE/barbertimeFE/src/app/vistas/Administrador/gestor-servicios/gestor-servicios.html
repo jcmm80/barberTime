@@ -1,0 +1,124 @@
+<div class="gestor-container">
+  <div class="header-section">
+    <h2>Gestión de Servicios</h2>
+    <p>Administra los servicios que ofrece tu sede.</p>
+  </div>
+
+  <!-- Alertas -->
+  <div *ngIf="mensajeExito" class="alert success">{{ mensajeExito }}</div>
+  <div *ngIf="mensajeError" class="alert error">{{ mensajeError }}</div>
+
+  <div class="grid-layout">
+    
+    <!-- COLUMNA IZQUIERDA: FORMULARIO -->
+    <div class="card form-section">
+      <h3>{{ editandoId ? 'Editar Servicio' : 'Nuevo Servicio' }}</h3>
+      
+      <form (ngSubmit)="guardarServicio()" #servicioForm="ngForm">
+        
+        <div class="form-group">
+          <label for="nombre">Nombre del Servicio *</label>
+          <input type="text" id="nombre" name="nombre" [(ngModel)]="nuevoServicio.nombre" 
+                 required class="form-control" placeholder="Ej. Corte de Cabello">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="precio">Precio *</label>
+            <input type="number" id="precio" name="precio" [(ngModel)]="nuevoServicio.precio" 
+                   required class="form-control" placeholder="0.00" min="0">
+          </div>
+          <div class="form-group">
+            <label for="duracion">Duración (min) *</label>
+            <input type="number" id="duracion" name="duracion" [(ngModel)]="nuevoServicio.duracion" 
+                   required class="form-control" placeholder="30" min="1">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" name="descripcion" [(ngModel)]="nuevoServicio.descripcion" 
+                    class="form-control" rows="3" placeholder="Breve descripción del servicio..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="complejidad">Nivel de Complejidad</label>
+            <select id="complejidad" name="complejidad" [(ngModel)]="nuevoServicio.complejidad" class="form-control">
+              <option [value]="1">Baja</option>
+              <option [value]="2">Media</option>
+              <option [value]="3">Alta</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="comision">Comisión (%)</label>
+            <input type="number" id="comision" name="comision" [(ngModel)]="nuevoServicio.porcentajeComision" 
+                   class="form-control" placeholder="0" min="0" max="100">
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-bottom: 20px;">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" name="requiereLavado" [(ngModel)]="nuevoServicio.requiereLavado">
+            Requiere Lavado
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" name="requiereProductos" [(ngModel)]="nuevoServicio.requiereProductos">
+            Requiere Productos
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" [disabled]="!servicioForm.valid">
+            {{ editandoId ? 'Actualizar Servicio' : 'Guardar Servicio' }}
+          </button>
+          <button type="button" *ngIf="editandoId" (click)="nuevoServicio = limpiarFormulario(); editandoId = null" class="btn-cancel">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- COLUMNA DERECHA: TABLA -->
+    <div class="card table-section">
+      <h3>Servicios Activos</h3>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Servicio</th>
+              <th>Precio</th>
+              <th>Duración</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let s of servicios">
+              <td>
+                <strong>{{ s.nombre }}</strong><br>
+                <small style="color: #64748b;">{{ s.descripcion || 'Sin descripción' }}</small>
+              </td>
+              <td><strong>${{ s.precio }}</strong></td>
+              <td>{{ s.duracion }} min</td>
+              <td>
+                <span class="badge" [ngClass]="s.estado === 'Activo' ? 'badge-success' : 'badge-secondary'">
+                  {{ s.estado }}
+                </span>
+              </td>
+              <td>
+                <button class="btn-icon edit" (click)="editar(s)" title="Editar">✏️</button>
+                <button class="btn-icon delete" (click)="eliminar(s.id)" title="Eliminar">🗑️</button>
+              </td>
+            </tr>
+            <!-- Si no hay servicios -->
+            <tr *ngIf="servicios.length === 0">
+              <td colspan="5" class="text-center">No hay servicios registrados en esta sede.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,233 @@
+// 🔥 ESTILOS PARA LA BARRA DE FECHAS
+.date-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+
+  button {
+    padding: 8px 16px;
+    border: 1px solid #cbd5e1;
+    background: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #334155;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+    white-space: nowrap;
+
+    &:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+  }
+
+  input[type="date"] {
+    padding: 7px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+
+    &:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+  }
+}
+
+.panel-wrapper {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  /* 🔥 SCROLL HORIZONTAL PARA MÓVILES */
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.panel-header {
+  display: flex;
+  border-bottom: 2px solid #cbd5e1;
+  background: #f8fafc;
+  font-weight: bold;
+  text-align: center;
+  /* 🔥 MANTIENE EL ANCHO FIJO PARA QUE NO SE APLASTE */
+  min-width: max-content; 
+  
+  .hora-columna-vacia {
+    width: 80px;
+    flex-shrink: 0;
+    border-right: 1px solid #e2e8f0;
+    /* 🔥 FIJA LA COLUMNA VACÍA AL HACER SCROLL LATERAL */
+    position: sticky;
+    left: 0;
+    z-index: 30;
+    background: #f8fafc;
+  }
+
+  .cubiculo-header {
+    width: 250px;
+    flex-shrink: 0;
+    padding: 10px;
+    border-right: 1px solid #e2e8f0;
+  }
+}
+
+.panel-body {
+  display: flex;
+  position: relative;
+  max-height: 700px;
+  overflow-y: auto;
+  overflow-x: hidden; 
+  min-width: max-content; 
+}
+
+.columna-horas {
+  width: 80px;
+  flex-shrink: 0;
+  border-right: 1px solid #e2e8f0;
+  background: #f8fafc;
+  /* 🔥 FIJA LA COLUMNA DE HORAS AL HACER SCROLL LATERAL */
+  position: sticky;
+  left: 0;
+  z-index: 20;
+
+  .bloque-hora {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 5px;
+    font-size: 0.85rem;
+    color: #64748b;
+    border-bottom: 1px dashed #cbd5e1;
+    background: #f8fafc; 
+  }
+}
+
+.columna-cubiculo {
+  width: 280px;
+  flex-shrink: 0;
+  position: relative; 
+  border-right: 1px solid #e2e8f0;
+
+  .linea-fondo {
+    border-bottom: 1px dashed #cbd5e1;
+    box-sizing: border-box;
+    &:hover { background: #f1f5f9; cursor: pointer; }
+  }
+}
+
+// 🔥 ESTILOS DE LOS EVENTOS (CAPAS)
+.evento-capa {
+  position: absolute; 
+  left: 4px;
+  right: 4px;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+  overflow: hidden;
+  transition: all 0.2s ease-in-out;
+  z-index: 10;
+  border-left: 5px solid transparent;
+
+  &:hover {
+    transform: translateY(-1px) scale(1.01);
+    z-index: 20;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+  }
+
+  // --- CÓDIGO DE COLORES ---
+  &.bg-reservada { background: #fef08a; border-left-color: #ca8a04; color: #854d0e; }
+  &.bg-iniciada { background: #bfdbfe; border-left-color: #2563eb; color: #1e3a8a; }
+  &.bg-pendiente_pago { background: #e9d5ff; border-left-color: #9333ea; color: #4c1d95; }
+  &.bg-pagada { background: #e2e8f0; border-left-color: #475569; color: #334155; }
+  &.bg-bloqueado { background: #e2e8f0; border-left-color: #475569; color: #334155; }
+  
+  .evento-contenido {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    gap: 4px;
+  }
+
+  // Encabezado del evento (Nombre + Badge)
+  .evento-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    padding-bottom: 2px;
+
+    strong {
+      font-size: 0.85rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.6);
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+  }
+
+  // Cuerpo del evento (Servicio, Hora, Peluquero)
+  .evento-body {
+    display: flex;
+    flex-wrap: wrap; 
+    align-items: center;
+    gap: 12px;
+    font-size: 0.75rem;
+    opacity: 0.9;
+
+    span {
+      white-space: nowrap;
+    }
+  }
+}
+
+/* 📱 MEDIA QUERIES PARA DISPOSITIVOS MÓVILES */
+@media (max-width: 768px) {
+  .date-controls {
+    flex-wrap: wrap; 
+    padding: 10px;
+    gap: 10px;
+
+    button {
+      flex: 1; 
+      text-align: center;
+    }
+
+    input[type="date"] {
+      width: 100%; 
+      text-align: center;
+    }
+  }
+
+  .panel-wrapper {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+}

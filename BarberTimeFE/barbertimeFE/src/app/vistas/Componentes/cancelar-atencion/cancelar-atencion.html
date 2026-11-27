@@ -1,0 +1,139 @@
+<div class="container">
+  <div class="page-header">
+    <h2>Gestión de Cancelaciones</h2>
+    <p class="subtitle">Selecciona un día para buscar las atenciones. Por defecto se muestran las de hoy.</p>
+  </div>
+
+  <!-- Alertas -->
+  @if (mensajeExito) {
+    <div class="alert success">✅ {{ mensajeExito }}</div>
+  }
+  @if (mensajeError) {
+    <div class="alert error">⚠️ {{ mensajeError }}</div>
+  }
+
+  <!-- Barra de Búsqueda -->
+  <div class="search-bar">
+    <label for="fecha">📅 Filtrar por fecha:</label>
+    <input 
+      type="date" 
+      id="fecha" 
+      [(ngModel)]="fechaSeleccionada" 
+      (change)="buscarAtenciones()"
+      class="form-control"
+    >
+  </div>
+
+  <!-- Layout de 2 columnas -->
+  <div class="content-layout">
+    
+    <!-- COLUMNA IZQUIERDA: Lista de Reservadas -->
+    <div class="list-section">
+      <h3>Reservadas (Pendientes)</h3>
+      
+      @if (cargando) {
+        <div class="loading-state">Cargando atenciones...</div>
+      } @else if (atencionesReservadas.length === 0) {
+        <div class="empty-state">No hay atenciones reservadas para esta fecha.</div>
+      } @else {
+        <ul class="atencion-list">
+          @for (atencion of atencionesReservadas; track atencion.id) {
+            <li 
+              (click)="seleccionarAtencion(atencion)" 
+              [class.selected]="atencionSeleccionada?.id === atencion.id"
+            >
+              <div class="list-item-content">
+                <div class="time-info">
+                  <span class="time">{{ atencion.horaInicio?.substring(0,5) }} - {{ atencion.horaFin?.substring(0,5) }}</span>
+                  <span class="client">{{ atencion.clienteNombre }}</span>
+                </div>
+                <span class="badge badge-warning">RESERVADA</span>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <!-- COLUMNA DERECHA: Detalles y Formulario -->
+    <div class="detail-section">
+      @if (atencionSeleccionada) {
+        <div class="detail-header">
+          <h3>Detalle de la Atención #{{ atencionSeleccionada.id }}</h3>
+          <button class="btn-close" (click)="cerrarDetalle()" title="Cerrar">✖</button>
+        </div>
+        
+        <div class="detail-info">
+          <div class="info-row">
+            <span class="label">Cliente:</span>
+            <span class="value">{{ atencionSeleccionada.clienteNombre }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Horario General:</span>
+            <span class="value">{{ atencionSeleccionada.horaInicio }} a {{ atencionSeleccionada.horaFin }}</span>
+          </div>
+          
+          <h4>Servicios a cancelar:</h4>
+          <ul class="services-list">
+            @for (detalle of atencionSeleccionada.detalles; track detalle.id) {
+              <li>
+                <span class="service-name">{{ detalle.servicioNombre }}</span>
+                <span class="service-time">({{ detalle.horaInicio?.substring(0,5) }})</span>
+                <span class="badge badge-pending">{{ detalle.estado }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <hr class="divider">
+
+        <form [formGroup]="cancelacionForm" (ngSubmit)="confirmarCancelacion()" class="cancel-form">
+          <h4>Motivo de Cancelación</h4>
+          <p class="form-hint">Por favor, indique el motivo por el cual se cancela esta cita.</p>
+          
+          <textarea 
+            formControlName="motivo" 
+            rows="3" 
+            placeholder="Ej: El cliente no asistió, el peluquero tuvo una emergencia, etc..."
+            class="form-control"
+            [class.is-invalid]="cancelacionForm.get('motivo')?.invalid && cancelacionForm.get('motivo')?.touched"
+          ></textarea>
+          
+          @if (cancelacionForm.get('motivo')?.invalid && cancelacionForm.get('motivo')?.touched) {
+            <small class="error-text">El motivo es obligatorio y debe tener al menos 5 caracteres.</small>
+          }
+
+          <button type="submit" class="btn-danger w-100" [disabled]="cancelacionForm.invalid || cargando">
+            {{ cargando ? 'Procesando...' : 'Confirmar Cancelación' }}
+          </button>
+        </form>
+      } @else {
+        <div class="empty-detail">
+          <p>👈 Selecciona una atención de la lista para ver los detalles y cancelarla.</p>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- SECCIÓN INFERIOR: Grid de Canceladas -->
+  @if (atencionesCanceladas.length > 0) {
+    <div class="cancelled-section">
+      <h3>Atenciones Canceladas este día</h3>
+      <div class="cancelled-grid">
+        @for (cancelada of atencionesCanceladas; track cancelada.id) {
+          <div class="cancel-card">
+            <div class="card-header">
+              <span class="id-badge">Ticket #{{ cancelada.id }}</span>
+              <span class="badge badge-danger">CANCELADA</span>
+            </div>
+            <div class="card-body">
+              <p><strong>👤</strong> {{ cancelada.clienteNombre }}</p>
+              <p><strong>⏰</strong> {{ cancelada.horaInicio?.substring(0,5) }} - {{ cancelada.horaFin?.substring(0,5) }}</p>
+              <p class="motivo"><strong>📝 Motivo:</strong> {{ cancelada.motivoCancelacion || 'No especificado' }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

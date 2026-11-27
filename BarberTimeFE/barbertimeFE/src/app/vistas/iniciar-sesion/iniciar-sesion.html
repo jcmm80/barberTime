@@ -1,0 +1,76 @@
+<div class="login-layout">
+  
+  <!-- PANEL IZQUIERDO: IMAGEN Y MARCA -->
+  <div class="image-panel">
+    <div class="overlay"></div>
+    <div class="brand-content">
+      <h1>BarberTime</h1>
+      <p>Gestiona tu estilo, administra tu tiempo.</p>
+    </div>
+  </div>
+
+  <!-- PANEL DERECHO: FORMULARIO -->
+  <div class="form-panel">
+    <div class="login-card">
+      
+      <div class="header">
+        <h2>Bienvenido de nuevo</h2>
+        <p>Ingresa tus credenciales para continuar</p>
+      </div>
+
+      <!-- Selector de Rol -->
+      <div class="role-selector">
+        <button type="button" 
+                [class.active]="rolSeleccionado === 'ADMIN'" 
+                (click)="cambiarRol('ADMIN')">
+          👨‍💼 Personal / Admin
+        </button>
+        <button type="button" 
+                [class.active]="rolSeleccionado === 'CLIENTE'" 
+                (click)="cambiarRol('CLIENTE')">
+          🙋‍♂️ Soy Cliente
+        </button>
+      </div>
+
+      <!-- Formulario -->
+      <form (ngSubmit)="iniciarSesion()" #loginForm="ngForm" class="login-form">
+        
+        <div class="form-group">
+          <label>{{ rolSeleccionado === 'CLIENTE' ? 'Correo Electrónico' : 'Usuario / Login' }}</label>
+          <input 
+            type="text" 
+            name="username" 
+            [(ngModel)]="credenciales.username" 
+            required 
+            class="form-control"
+            [placeholder]="rolSeleccionado === 'CLIENTE' ? 'ejemplo@gmail.com' : 'Tu usuario'">
+        </div>
+
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input 
+            type="password" 
+            name="password" 
+            [(ngModel)]="credenciales.password" 
+            required 
+            class="form-control"
+            placeholder="••••••••">
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="loginForm.invalid">
+          Iniciar Sesión
+        </button>
+
+      </form>
+
+      <!-- Opción de Registro (Solo Cliente) -->
+      <div class="registro-section" *ngIf="rolSeleccionado === 'CLIENTE'">
+        <p>¿Aún no tienes una cuenta?</p>
+        <button type="button" class="btn-outline" routerLink="/registro-cliente">
+          Crear una cuenta nueva
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

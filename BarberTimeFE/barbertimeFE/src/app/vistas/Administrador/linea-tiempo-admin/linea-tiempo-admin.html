@@ -1,0 +1,18 @@
+<div *ngIf="peluqueriaId" class="linea-tiempo-container">
+  <!-- PanelEventos emite el evento al hacer clic -->
+  <app-panel-eventos 
+      [peluqueriaIdInput]="peluqueriaId" 
+      (celdaSeleccionada)="onCeldaSeleccionada($event)">
+  </app-panel-eventos>
+</div>
+
+<!-- MODAL DE CREAR ATENCIÓN -->
+<div class="modal-backdrop" *ngIf="mostrarModal">
+  <div class="modal-content">
+    <app-gestor-atencion 
+        [datosCelda]="datosCelda" 
+        [peluqueriaId]="peluqueriaId"
+        (cerrar)="cerrarModal($event)">
+    </app-gestor-atencion>
+  </div>
+</div>

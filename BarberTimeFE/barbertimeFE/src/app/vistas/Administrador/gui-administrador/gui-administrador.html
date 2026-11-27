@@ -1,0 +1,107 @@
+<div class="admin-layout">
+
+    <!-- BARRA LATERAL -->
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>BarberTime</h2>
+            <p>Panel Admin</p>
+        </div>
+
+        <nav class="menu">
+            <!-- GRUPO: PRINCIPAL -->
+            <div class="menu-group">
+                <span class="menu-title">Principal</span>
+                <a routerLink="/gui-administrador/panel-eventos" routerLinkActive="active" class="menu-item">
+                    <span class="icon">⏱️</span> Línea de Tiempo
+                </a>
+                <a routerLink="/gui-administrador/agenda-cubiculos" routerLinkActive="active" class="menu-item">
+                    <span class="icon">📅</span> Agenda de Cubículos
+                </a>
+            </div>
+
+            <!-- GRUPO: OPERACIONES -->
+            <div class="menu-group">
+                <span class="menu-title">Operaciones</span>
+                <a routerLink="/gui-administrador/servicios" routerLinkActive="active" class="menu-item">
+                    <span class="icon">✂️</span> Gestión de Servicios
+                </a>
+                <a routerLink="/gui-administrador/cubiculos" routerLinkActive="active" class="menu-item">
+                    <span class="icon">🚪</span> Gestión de Cubículos
+                </a>
+                <a routerLink="/gui-administrador/horarios" routerLinkActive="active" class="menu-item">
+                    <span class="icon">🕒</span> Horarios de Atención
+                </a>
+                <a routerLink="/gui-administrador/peluqueros" routerLinkActive="active" class="menu-item">
+                    <span class="icon">💈</span> Gestión de Peluqueros
+                </a>
+                <a routerLink="/gui-administrador/cancelar-atencion" routerLinkActive="active" class="menu-item">
+                    <span class="icon">🚫</span> Cancelar Reserva
+                </a>
+            </div>
+
+            <!-- GRUPO: CATÁLOGO -->
+            <div class="menu-group">
+                <span class="menu-title">Catálogo</span>
+                <a routerLink="/gui-administrador/categorias" routerLinkActive="active" class="menu-item">
+                    <span class="icon">📁</span> Categorías
+                </a>
+                <a routerLink="/gui-administrador/productos" routerLinkActive="active" class="menu-item">
+                    <span class="icon">📦</span> Inventario
+                </a>
+                <a routerLink="/gui-administrador/proveedores" routerLinkActive="active" class="menu-item">
+                    <span class="icon">🏭</span> Proveedores
+                </a>
+                <a routerLink="/gui-administrador/compras" routerLinkActive="active" class="menu-item">
+                    <span class="icon">🛒</span> Compras
+                </a>
+            </div>
+
+            <!-- GRUPO: FINANZAS -->
+            <div class="menu-group">
+                <span class="menu-title">Finanzas</span>
+                <a routerLink="/gui-administrador/gestor-pagos" routerLinkActive="active" class="menu-item">
+                    <span class="icon">💵</span> Gestor de Pagos
+                </a>
+                <a routerLink="/gui-administrador/prestamos" routerLinkActive="active" class="menu-item">
+                    <span class="icon">💰</span> Préstamos
+                </a>
+            </div>
+
+            <!-- GRUPO: CONFIGURACIÓN -->
+            <div class="menu-group">
+                <span class="menu-title">Configuración</span>
+                <a routerLink="/gui-administrador/perfil" routerLinkActive="active" class="menu-item">
+                    <span class="icon">👤</span> Mi Perfil y Sede
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button (click)="cerrarSesion()" class="btn-logout">Cerrar Sesión</button>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL (ESTO FUE LO QUE SE BORRÓ) -->
+    <main class="main-content">
+
+        <!-- Cabecera superior -->
+        <header class="topbar" *ngIf="adminData">
+            <!-- Información del Usuario -->
+            <div class="user-info">
+                <span>Bienvenido, <strong>{{ adminData.nombre }} {{ adminData.apellido }}</strong></span>
+            </div>
+
+            <!-- Información de la Sede -->
+            <div class="sede-info">
+                🏢 Sede: <strong>{{ nombrePeluqueria }}</strong>
+            </div>
+        </header>
+
+        <!-- Área donde se cargan los componentes hijos (Categorías, Servicios, etc.) -->
+        <div class="content-area">
+            <router-outlet></router-outlet>
+        </div>
+
+    </main>
+
+</div>

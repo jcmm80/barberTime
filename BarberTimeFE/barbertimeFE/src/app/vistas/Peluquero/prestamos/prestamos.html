@@ -1,0 +1,203 @@
+<div class="prestamos-container">
+  <div class="header-actions">
+    <h2>Mis Préstamos</h2>
+    <button class="btn-primary" (click)="toggleFormulario()">
+      {{ mostrarFormulario ? 'Cancelar' : '+ Solicitar Nuevo Préstamo' }}
+    </button>
+  </div>
+
+  <!-- FORMULARIO DE SOLICITUD -->
+  <div class="card-form" *ngIf="mostrarFormulario">
+    <h3>Solicitar Préstamo</h3>
+
+    <div class="form-grid" id="seccion-imprimir">
+      <div class="form-group">
+        <label>Concepto</label>
+        <input type="text" [(ngModel)]="nuevoPrestamo.concepto" placeholder="Ej: Gastos médicos" required>
+      </div>
+      <div class="form-group">
+        <label>Monto Total</label>
+        <input type="number" [(ngModel)]="nuevoPrestamo.montoTotal" (input)="calcularProyeccion()" min="1">
+      </div>
+      <div class="form-group">
+        <label>Número de Cuotas</label>
+        <input type="number" [(ngModel)]="nuevoPrestamo.numeroCuotas" (input)="calcularProyeccion()" min="1">
+      </div>
+      <div class="form-group">
+        <label>Método de Entrega</label>
+        <select [(ngModel)]="nuevoPrestamo.metodoEntrega">
+          <option value="Efectivo">Efectivo</option>
+          <option value="Transferencia">Transferencia</option>
+          <option value="Nequi">Nequi</option>
+          <option value="Daviplata">Daviplata</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="proyeccion-container" *ngIf="planPagos.length > 0">
+      <div class="proyeccion-header">
+        <h4>Proyección del Plan de Pagos</h4>
+        <button class="btn-print" (click)="imprimirProyeccion()">🖨️ Imprimir Plan</button>
+      </div>
+
+      <table class="tabla-proyeccion">
+        <thead>
+          <tr>
+            <th>Cuota</th>
+            <th>Valor Cuota</th>
+            <th>Saldo Restante</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cuota of planPagos; trackBy: trackByProyeccion">
+            <td>{{ cuota.numero }}</td>
+            <td>{{ cuota.valor | currency:'COP':'symbol':'1.0-0' }}</td>
+            <td>{{ cuota.saldoRestante | currency:'COP':'symbol':'1.0-0' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <button class="btn-success" (click)="guardarPrestamo()" [disabled]="planPagos.length === 0">
+      Confirmar y Enviar Solicitud
+    </button>
+  </div>
+
+  <!-- LISTADO DE PRÉSTAMOS CON EXPANSIÓN -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Concepto</th>
+          <th>Monto Total</th>
+          <th>Abonado</th>
+          <th>Cuota Sugerida</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let p of prestamos; trackBy: trackByPrestamoId">
+          <!-- Fila principal -->
+          <tr class="fila-prestamo"
+              [class.expandida]="prestamoExpandidoId === p.id"
+              (click)="toggleDetalle(p)">
+            <td>
+              <div class="fecha-cell">
+                <button class="btn-expand"
+                        [class.abierto]="prestamoExpandidoId === p.id"
+                        (click)="$event.stopPropagation(); toggleDetalle(p)"
+                        [title]="prestamoExpandidoId === p.id ? 'Ocultar cuotas' : 'Ver cuotas'">
+                  {{ prestamoExpandidoId === p.id ? '▾' : '▸' }}
+                </button>
+                <span>{{ p.fechaPrestamo | date:'dd/MM/yyyy' }}</span>
+              </div>
+            </td>
+            <td>{{ p.concepto }}</td>
+            <td>{{ p.montoTotal | currency:'COP':'symbol':'1.0-0' }}</td>
+            <td>{{ p.montoAbonado | currency:'COP':'symbol':'1.0-0' }}</td>
+            <td>{{ p.valorCuotaSugerida | currency:'COP':'symbol':'1.0-0' }}</td>
+            <td>
+              <span class="badge" [ngClass]="{
+                'badge-solicitado': p.estado === 'SOLICITADO',
+                'badge-activo':     p.estado === 'ACTIVO',
+                'badge-rechazado':  p.estado === 'RECHAZADO',
+                'badge-saldado':    p.estado === 'SALDADO',
+                'badge-anulado':    p.estado === 'ANULADO'
+              }">{{ p.estado }}</span>
+            </td>
+            <td (click)="$event.stopPropagation()">
+              <button *ngIf="p.estado === 'SOLICITADO'"
+                      class="btn-cancel"
+                      (click)="abrirConfirmacion(p)"
+                      title="Anular préstamo">
+                🚫 Anular
+              </button>
+              <span *ngIf="p.estado !== 'SOLICITADO'" class="sin-acciones">—</span>
+            </td>
+          </tr>
+
+          <!-- Fila de detalle con las cuotas -->
+          <tr *ngIf="prestamoExpandidoId === p.id" class="fila-detalle">
+            <td colspan="7">
+              <div class="detalle-prestamo">
+                <div class="detalle-resumen">
+                  <span><strong>Cuotas pagadas:</strong> {{ cuotasPagadas(p) }} / {{ p.numeroCuotas }}</span>
+                  <span><strong>Total abonado:</strong> {{ abonadoTotal(p) | currency:'COP':'symbol':'1.0-0' }}</span>
+                  <span><strong>Saldo pendiente:</strong> {{ saldoPendiente(p) | currency:'COP':'symbol':'1.0-0' }}</span>
+                </div>
+
+                <div class="progreso">
+                  <div class="barra" [style.width.%]="progresoPago(p)"></div>
+                </div>
+
+                <table class="tabla-cuotas">
+                  <thead>
+                    <tr>
+                      <th>Cuota</th>
+                      <th>Valor</th>
+                      <th>Pagado</th>
+                      <th>Pendiente</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let c of getPlan(p); trackBy: trackByCuota"
+                        [class.cuota-pagada]="c.pagada"
+                        [class.cuota-siguiente]="c.esSiguiente"
+                        [class.cuota-parcial]="c.abonoParcial">
+                      <td>#{{ c.numero }}</td>
+                      <td>{{ c.valor | currency:'COP':'symbol':'1.0-0' }}</td>
+                      <td>{{ c.pagado | currency:'COP':'symbol':'1.0-0' }}</td>
+                      <td>{{ c.pendiente | currency:'COP':'symbol':'1.0-0' }}</td>
+                      <td>
+                        <span class="badge"
+                              [ngClass]="{
+                                'badge-saldado': c.estado === 'PAGADA',
+                                'badge-parcial': c.estado === 'ABONO_PARCIAL',
+                                'badge-activo':  c.estado === 'PENDIENTE'
+                              }">
+                          {{ c.estado }}
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+
+        <tr *ngIf="prestamos.length === 0">
+          <td colspan="7" class="no-data">No tienes préstamos solicitados.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN DE ANULACIÓN -->
+  <div class="modal-overlay" *ngIf="mostrarConfirmacion" (click)="cerrarConfirmacion()">
+    <div class="modal-confirmacion" (click)="$event.stopPropagation()">
+      <h3>⚠️ Confirmar Anulación</h3>
+      <p>¿Estás seguro de que deseas <strong>anular</strong> esta solicitud de préstamo?</p>
+
+      <div class="modal-detalle" *ngIf="prestamoSeleccionado">
+        <p><span>Concepto:</span> <strong>{{ prestamoSeleccionado.concepto }}</strong></p>
+        <p><span>Monto:</span> <strong>{{ prestamoSeleccionado.montoTotal | currency:'COP':'symbol':'1.0-0' }}</strong></p>
+        <p><span>Cuotas:</span> <strong>{{ prestamoSeleccionado.numeroCuotas }}</strong></p>
+      </div>
+
+      <p class="advertencia">Esta acción no se puede deshacer.</p>
+
+      <div class="modal-acciones">
+        <button class="btn-secondary" (click)="cerrarConfirmacion()" [disabled]="procesandoAnulacion">
+          Cancelar
+        </button>
+        <button class="btn-danger" (click)="confirmarAnulacion()" [disabled]="procesandoAnulacion">
+          {{ procesandoAnulacion ? 'Anulando...' : 'Sí, Anular Préstamo' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

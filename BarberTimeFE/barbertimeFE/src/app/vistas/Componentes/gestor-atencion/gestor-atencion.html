@@ -1,0 +1,97 @@
+<div class="modal-header">
+  <h2>Crear Nueva Atención</h2>
+  <button class="btn-close" (click)="cancelar()">✖</button>
+</div>
+
+<div class="modal-body">
+  
+  <!-- ================= PASO 1: SELECCIONAR CLIENTE ================= -->
+  <div *ngIf="pasoActual === 1" class="paso-cliente">
+    <h3>Paso 1: Seleccionar Cliente</h3>
+    <p style="color: #666; margin-bottom: 15px;">Busca al cliente por nombre, apellido o identificación.</p>
+    
+    <div class="form-group">
+      <input type="text" [(ngModel)]="filtroBusqueda" (input)="filtrarClientes()" 
+             placeholder="🔍 Escribe para buscar..." 
+             class="form-control search-input">
+    </div>
+    
+    <div class="lista-clientes">
+      <div class="cliente-item" *ngFor="let c of clientesFiltrados" (click)="seleccionarCliente(c)">
+        <div class="cliente-info">
+          <strong>{{ c.nombre }} {{ c.apellido }}</strong>
+          <span class="cliente-id">ID: {{ c.identificacion || 'N/A' }}</span>
+        </div>
+        <span class="btn-select">Seleccionar ></span>
+      </div>
+      
+      <div *ngIf="clientesFiltrados.length === 0" class="no-results">
+        No se encontraron clientes que coincidan con la búsqueda.
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PASO 2: AGREGAR SERVICIOS ================= -->
+  <div *ngIf="pasoActual === 2" class="paso-servicios">
+    <div class="info-contexto">
+      <p><strong>Fecha:</strong> {{ datosCelda.fecha }} | <strong>Hora Base:</strong> {{ datosCelda.horaInicio }}</p>
+      <div class="cliente-seleccionado">
+        <span>👤 Cliente: <strong>{{ clienteSeleccionado.nombre }} {{ clienteSeleccionado.apellido }}</strong></span>
+        <button class="btn-link" (click)="volverPasoAnterior()">Cambiar</button>
+      </div>
+    </div>
+
+    <h3>Paso 2: Servicios a Realizar</h3>
+    <div class="detalles-list">
+      <div class="detalle-row" *ngFor="let d of detalles; let i = index">
+        
+        <div class="col">
+          <label>Servicio</label>
+          <select [(ngModel)]="d.servicioId" (change)="onServicioChange(i)" class="form-control">
+            <option [ngValue]="null">Seleccione...</option>
+            <option *ngFor="let s of servicios" [ngValue]="s.id">{{ s.nombre }} ({{ s.duracion }} min)</option>
+          </select>
+        </div>
+
+        <div class="col">
+          <label>Peluquero</label>
+          <select [(ngModel)]="d.peluqueroId" class="form-control">
+            <option [ngValue]="null">Opcional...</option>
+            <option *ngFor="let p of peluqueros" [ngValue]="p.id">{{ p.nombre }}</option>
+          </select>
+        </div>
+
+        <div class="col">
+          <label>Cubículo</label>
+          <select [(ngModel)]="d.cubiculoId" class="form-control">
+            <option [ngValue]="null">Seleccione...</option>
+            <option *ngFor="let c of cubiculos" [ngValue]="c.id">{{ c.nombre }}</option>
+          </select>
+        </div>
+
+        <div class="col time-col">
+          <label>Inicio</label>
+          <input type="time" [(ngModel)]="d.horaInicio" (change)="onServicioChange(i)" class="form-control">
+        </div>
+
+        <div class="col time-col">
+          <label>Fin</label>
+          <input type="time" [(ngModel)]="d.horaFin" readonly class="form-control bg-gray">
+        </div>
+
+        <div class="col action-col">
+          <button class="btn-delete" (click)="eliminarDetalle(i)" [disabled]="detalles.length === 1">🗑️</button>
+        </div>
+
+      </div>
+    </div>
+
+    <button class="btn-add" (click)="agregarDetalle()">+ Agregar otro servicio</button>
+  </div>
+
+</div>
+
+<div class="modal-footer" *ngIf="pasoActual === 2">
+  <button class="btn-cancel" (click)="cancelar()">Cancelar</button>
+  <button class="btn-save" (click)="guardarAtencion()">Guardar Atención</button>
+</div>

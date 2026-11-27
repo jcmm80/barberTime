@@ -1,0 +1,40 @@
+<div class="finalizar-container">
+  <div class="header">
+    <h3>Finalizar Servicio</h3>
+    <button class="btn-close" (click)="cancelar()">✖</button>
+  </div>
+
+  <div class="info-card" *ngIf="datosAtencion">
+    <p><strong>👤 Cliente:</strong> {{ datosAtencion.detalle }}</p>
+    <p><strong>✂️ Servicio:</strong> {{ datosAtencion.servicioNombre }}</p>
+    <p><strong>💈 Peluquero:</strong> {{ datosAtencion.peluqueroNombre }}</p>
+    <p><strong>⏰ Hora Inicio:</strong> {{ datosAtencion.horaInicio }}</p>
+  </div>
+
+  <!-- Aviso normal si el usuario tiene permiso -->
+  <div class="advertencia" *ngIf="esMismoPeluquero">
+    Al finalizar, se registrará la hora actual y se liberará este cubículo.
+  </div>
+
+  <!-- Aviso bloqueante si NO es el mismo peluquero -->
+  <div class="error-autorizacion" *ngIf="!esMismoPeluquero">
+    ⚠️ Solo el peluquero que inició esta atención
+    (<strong>{{ datosAtencion?.peluqueroNombre }}</strong>)
+    puede finalizarla.
+  </div>
+
+  <!-- Error devuelto por el backend u otra incidencia -->
+  <div class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</div>
+
+  <div class="acciones">
+    <button class="btn-cancelar" (click)="cancelar()" [disabled]="procesando">
+      Cancelar
+    </button>
+    <button
+      class="btn-finalizar"
+      (click)="confirmarFinalizacion()"
+      [disabled]="procesando || !esMismoPeluquero">
+      {{ procesando ? 'Finalizando...' : '✔ Finalizar' }}
+    </button>
+  </div>
+</div>

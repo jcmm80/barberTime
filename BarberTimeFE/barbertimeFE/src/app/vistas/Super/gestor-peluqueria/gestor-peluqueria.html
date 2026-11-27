@@ -1,0 +1,147 @@
+<div class="gestor-container">
+
+    <div class="header-section">
+        <h2>Gestión de Peluquerías</h2>
+        <p>Registra una nueva sede y selecciona su ubicación en el mapa.</p>
+    </div>
+
+    <!-- ALERTAS -->
+    <div *ngIf="mensajeExito" class="alert success">{{ mensajeExito }}</div>
+    <div *ngIf="mensajeError" class="alert error">{{ mensajeError }}</div>
+
+    <div class="grid-layout">
+
+        <!-- COLUMNA IZQUIERDA: FORMULARIO -->
+        <div class="card form-section">
+            <h3>Datos de la Peluquería</h3>
+
+            <form #miFormulario="ngForm" (ngSubmit)="guardarPeluqueria()">
+                
+                <!-- Fila 1 -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombre">Nombre *</label>
+                        <input type="text" id="nombre" name="nombre" class="form-control" 
+                               [(ngModel)]="nuevaPeluqueria.nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="razonSocial">Razón Social *</label>
+                        <input type="text" id="razonSocial" name="razonSocial" class="form-control" 
+                               [(ngModel)]="nuevaPeluqueria.razonSocial" required>
+                    </div>
+                </div>
+
+                <!-- Fila 2 -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="correo">Correo Electrónico *</label>
+                        <input type="email" id="correo" name="correo" class="form-control" 
+                               [(ngModel)]="nuevaPeluqueria.correo" required email>
+                    </div>
+                    <div class="form-group">
+                        <label for="telefono">Teléfono *</label>
+                        <input type="text" id="telefono" name="telefono" class="form-control" 
+                               [(ngModel)]="nuevaPeluqueria.telefono" required>
+                    </div>
+                </div>
+
+                <!-- Fila 3 -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ciudad">Ciudad *</label>
+                        <input type="text" id="ciudad" name="ciudad" class="form-control" 
+                               [(ngModel)]="nuevaPeluqueria.ciudad" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="barrio">Barrio *</label>
+                        <input type="text" id="barrio" name="barrio" class="form-control" 
+                               [(ngModel)]="nuevaPeluqueria.barrio" required>
+                    </div>
+                </div>
+
+                <!-- Fila 4 -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fechaApertura">Fecha de Apertura *</label>
+                        <input type="date" id="fechaApertura" name="fechaApertura" class="form-control" 
+                               [(ngModel)]="nuevaPeluqueria.fechaApertura" required>
+                    </div>
+                </div>
+
+                <!-- Mensaje de ayuda para el mapa -->
+                                <!-- Mensaje de ayuda dinámico -->
+                <div class="map-hint" *ngIf="!nuevaPeluqueria.latitud || nuevaPeluqueria.latitud === 0; else coordsListas">
+                    <small class="text-warning">⚠️ Debes hacer clic en el mapa para seleccionar la ubicación.</small>
+                </div>
+                
+                <ng-template #coordsListas>
+                    <div class="map-hint-success" style="color: green; margin-bottom: 15px;">
+                        <small>✅ Ubicación seleccionada: Lat {{ nuevaPeluqueria.latitud | number:'1.4-4' }}, Lng {{ nuevaPeluqueria.longitud | number:'1.4-4' }}</small>
+                    </div>
+                </ng-template>
+
+                <!-- Botón de envío -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">
+                        Guardar Peluquería
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- COLUMNA DERECHA: MAPA -->
+        <div class="card map-section">
+            <label>Haz clic en el mapa para ubicar la peluquería:</label>
+            <div #mapContainer class="map-container"></div>
+        </div>
+
+    </div>
+
+    <!-- TABLA DE RESULTADOS (GRID) -->
+    <!-- ... (tu código de la tabla se mantiene igual) ... -->
+
+
+    <!-- TABLA DE RESULTADOS (GRID) -->
+    <div class="card table-section">
+        <h3>Sedes Registradas</h3>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Ciudad</th>
+                        <th>Horario</th>
+                        <th>Teléfono</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let p of peluquerias">
+                        <td>{{ p.id }}</td>
+                        <td><strong>{{ p.nombre }}</strong><br><small>{{ p.razonSocial }}</small></td>
+                        <td>{{ p.ciudad }} - {{ p.barrio }}</td>
+                        <td>{{ p.horarioApertura.substring(0,5) }} - {{ p.horarioCierre.substring(0,5) }}</td>
+                        <td>{{ p.telefono }}</td>
+                        <td>
+                            <span class="badge" [ngClass]="{'active': p.estado === 'ACTIVA'}">
+                                {{ p.estado }}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn-icon edit">✏️</button>
+                            <button class="btn-icon delete">🗑️</button>
+                        </td>
+                    </tr>
+                    <!-- Si no hay datos -->
+                    <tr *ngIf="peluquerias.length === 0">
+                        <td colspan="7" class="text-center">No hay peluquerías registradas.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

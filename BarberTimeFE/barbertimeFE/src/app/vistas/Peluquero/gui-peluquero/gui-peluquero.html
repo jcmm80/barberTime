@@ -1,0 +1,59 @@
+<div class="peluquero-layout">
+    <!-- BARRA LATERAL -->
+    <aside class="sidebar" [class.abierto]="menuAbierto">
+        <div class="brand">
+            <h2>BarberTime</h2>
+            <p>Panel Peluquero</p>
+        </div>
+
+        <nav class="menu">
+            <a routerLink="/gui-peluquero/linea-tiempo" routerLinkActive="active" class="menu-item"
+                (click)="menuAbierto = false">
+                <span class="icon">⏱️</span> Línea de Tiempo
+            </a>
+            <a routerLink="/gui-peluquero/crear-atencion" routerLinkActive="active" class="menu-item"
+                (click)="menuAbierto = false">
+                <span class="icon">✂️</span> Crear Atención
+            </a>
+
+            <!-- 🔥 NUEVO ENLACE DE COMISIONES -->
+            <a routerLink="/gui-peluquero/comisiones" routerLinkActive="active" class="menu-item"
+                (click)="menuAbierto = false">
+                <span class="icon">💰</span> Mis Comisiones
+            </a>
+
+            <!-- Enlace de perfil -->
+            <a routerLink="/gui-peluquero/perfil" routerLinkActive="active" class="menu-item"
+                (click)="menuAbierto = false">
+                <span class="icon">👤</span> Mi Perfil
+            </a>
+            <a routerLink="/gui-peluquero/prestamos" routerLinkActive="active" class="menu-item"
+                (click)="menuAbierto = false">
+                <span class="icon">💸</span> Préstamos
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button (click)="cerrarSesion()" class="btn-logout">Cerrar Sesión</button>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+        <header class="topbar" *ngIf="peluqueroData">
+            <!-- Botón hamburguesa solo visible en móviles -->
+            <button class="btn-menu" (click)="toggleMenu()">☰</button>
+
+            <div class="user-info">
+                <span>Bienvenido, <strong>{{ peluqueroData.nombre }} {{ peluqueroData.apellido }}</strong></span>
+            </div>
+            <div class="sede-info">
+                🏢 Sede: <strong>{{ nombrePeluqueria }}</strong>
+            </div>
+        </header>
+
+        <div class="content-area">
+            <router-outlet></router-outlet>
+        </div>
+    </main>
+</div>

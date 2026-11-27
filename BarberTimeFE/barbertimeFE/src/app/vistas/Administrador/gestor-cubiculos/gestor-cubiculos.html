@@ -1,0 +1,128 @@
+<div class="gestor-container">
+  <div class="header-section">
+    <h2>Gestión de Cubículos</h2>
+    <p>Administra los espacios físicos de tu sede.</p>
+  </div>
+
+  <!-- Alertas -->
+  <div *ngIf="mensajeExito" class="alert success">{{ mensajeExito }}</div>
+  <div *ngIf="mensajeError" class="alert error">{{ mensajeError }}</div>
+
+  <div class="grid-layout">
+    
+    <!-- COLUMNA IZQUIERDA: FORMULARIO -->
+    <div class="card form-section">
+      <h3>{{ editandoId ? 'Editar Cubículo' : 'Nuevo Cubículo' }}</h3>
+      
+      <form (ngSubmit)="guardarCubiculo()" #cubiculoForm="ngForm">
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="codigo">Código *</label>
+            <input type="text" id="codigo" name="codigo" [(ngModel)]="nuevoCubiculo.codigo" 
+                   required class="form-control" placeholder="Ej. CUB-01">
+          </div>
+          <div class="form-group">
+            <label for="nombre">Nombre / Alias *</label>
+            <input type="text" id="nombre" name="nombre" [(ngModel)]="nuevoCubiculo.nombre" 
+                   required class="form-control" placeholder="Ej. Estación 1">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tipo">Tipo de Cubículo</label>
+          <select id="tipo" name="tipo" [(ngModel)]="nuevoCubiculo.tipo" class="form-control">
+            <option value="Estándar">Estándar</option>
+            <option value="VIP">VIP</option>
+            <option value="Preferencial">Preferencial</option>
+          </select>
+        </div>
+
+        <div class="form-row" style="margin-bottom: 20px;">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" name="espejo" [(ngModel)]="nuevoCubiculo.tieneEspejo">
+            Tiene Espejo
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" name="lavacabezas" [(ngModel)]="nuevoCubiculo.tieneLavacabezas">
+            Tiene Lavacabezas
+          </label>
+        </div>
+
+        <!-- Nota: Como tu backend no tiene PUT, el estado inicial se maneja desde el formulario, pero luego se cambia en la tabla -->
+        <div class="form-group" *ngIf="!editandoId">
+          <label for="estado">Estado Inicial</label>
+          <select id="estado" name="estado" [(ngModel)]="nuevoCubiculo.estado" class="form-control">
+            <option value="Disponible">Disponible</option>
+            <option value="Mantenimiento">En Mantenimiento</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" [disabled]="!cubiculoForm.valid">
+            {{ editandoId ? 'Actualizar Cubículo' : 'Guardar Cubículo' }}
+          </button>
+          <button type="button" *ngIf="editandoId" (click)="nuevoCubiculo = limpiarFormulario(); editandoId = null" class="btn-cancel">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- COLUMNA DERECHA: TABLA -->
+    <div class="card table-section">
+      <h3>Cubículos de la Sede</h3>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Tipo</th>
+              <th>Características</th>
+              <th>Estado (Cambiar)</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of cubiculos">
+              <td>
+                <strong>{{ c.codigo }}</strong><br>
+                <small style="color: #64748b;">{{ c.nombre }}</small>
+              </td>
+              <td>{{ c.tipo }}</td>
+              <td>
+                <span *ngIf="c.tieneEspejo" title="Tiene Espejo">🪞</span>
+                <span *ngIf="c.tieneLavacabezas" title="Tiene Lavacabezas">🚰</span>
+              </td>
+              <td>
+                <!-- Selector para cambiar el estado usando el PATCH del backend -->
+                <select class="form-control" style="padding: 4px; font-size: 0.85rem;"
+                        [ngModel]="c.estado" 
+                        (ngModelChange)="cambiarEstado(c, $event)"
+                        [ngClass]="{
+                          'text-success': c.estado === 'Disponible',
+                          'text-warning': c.estado === 'Mantenimiento',
+                          'text-danger': c.estado === 'Ocupado'
+                        }">
+                  <option value="Disponible">🟢 Disponible</option>
+                  <option value="Ocupado">🔴 Ocupado</option>
+                  <option value="Mantenimiento">🟡 Mantenimiento</option>
+                </select>
+              </td>
+                           <td>
+                <!-- Habilitamos el botón para que llene el formulario -->
+                <button class="btn-icon edit" (click)="editar(c)" title="Editar">✏️</button>
+                <button class="btn-icon delete" (click)="eliminar(c.id)" title="Eliminar">🗑️</button>
+              </td>
+            </tr>
+            <!-- Si no hay cubículos -->
+            <tr *ngIf="cubiculos.length === 0">
+              <td colspan="5" class="text-center">No hay cubículos registrados en esta sede.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>

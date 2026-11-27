@@ -1,0 +1,61 @@
+<!-- 🔥 BARRA DE NAVEGACIÓN DE FECHAS -->
+<div class="date-controls">
+  <button (click)="cambiarDia(-1)">◀ Día Anterior</button>
+  
+  <!-- Usamos (ngModelChange) para asegurar la actualización inmediata -->
+  <input type="date" [(ngModel)]="fechaSeleccionada" (ngModelChange)="cargarPanel()">
+  
+  <button (click)="cambiarDia(1)">Día Siguiente ▶</button>
+</div>
+
+<div class="panel-wrapper">
+  <!-- Cabecera con los cubículos -->
+  <div class="panel-header">
+    <div class="hora-columna-vacia"></div>
+    <div class="cubiculo-header" *ngFor="let cub of cubiculosUnicos">
+      {{ cub.nombre }}
+    </div>
+  </div>
+
+  <!-- Cuerpo de la línea de tiempo -->
+  <div class="panel-body">
+    <!-- Columna de las horas -->
+    <div class="columna-horas">
+      <div class="bloque-hora" *ngFor="let hora of horasDelDia" [style.height.px]="PX_POR_HORA">
+        {{ hora }}
+      </div>
+    </div>
+
+    <!-- Columna de cada cubículo -->
+    <div class="columna-cubiculo" *ngFor="let cub of cubiculosUnicos">
+      <!-- Líneas divisorias de las horas de fondo -->
+      <div class="linea-fondo" *ngFor="let hora of horasDelDia" 
+           [style.height.px]="PX_POR_HORA" 
+           (click)="onEspacioVacioClick(cub.id, hora)">
+      </div>
+
+      <!-- 🔥 AQUÍ SE DIBUJAN LOS EVENTOS EN SUS CAPAS INDEPENDIENTES -->
+      <div class="evento-capa" 
+           *ngFor="let evento of obtenerEventosDeCubiculo(cub.id)"
+           [ngClass]="'bg-' + (evento.estadoAtencion?.toLowerCase() || evento.estado?.toLowerCase())"
+           [ngStyle]="calcularEstilo(evento)"
+           (click)="onEventoClick(evento)">
+           
+        <div class="evento-contenido">
+          <!-- Encabezado: Cliente y Badge de estado -->
+          <div class="evento-header">
+            <strong>👤 {{ evento.detalle }}</strong>
+            <span class="badge" *ngIf="evento.estadoAtencion">{{ evento.estadoAtencion }}</span>
+          </div>
+
+          <!-- Cuerpo: Datos distribuidos horizontalmente -->
+          <div class="evento-body">
+            <span>✂️ {{ evento.servicioNombre }}</span>
+            <span>⏰ {{ evento.horaInicioServicio?.substring(0,5) }} - {{ evento.horaFinServicio?.substring(0,5) }}</span>
+            <span *ngIf="evento.peluqueroNombre">💈 {{ evento.peluqueroNombre }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

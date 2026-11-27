@@ -1,0 +1,129 @@
+<div class="gestor-container">
+
+    <div class="header-section">
+        <h2>Gestión de Licencias</h2>
+        <p>Administra el historial de licencias de cada sede.</p>
+    </div>
+
+    <!-- ALERTAS -->
+    <div *ngIf="mensajeExito" class="alert success">{{ mensajeExito }}</div>
+    <div *ngIf="mensajeError" class="alert error">{{ mensajeError }}</div>
+
+    <div class="grid-layout">
+
+        <!-- COLUMNA IZQUIERDA: FORMULARIO -->
+        <div class="card form-section">
+            <h3>{{ licenciaEditandoId ? 'Editar Licencia' : 'Nueva Licencia' }}</h3>
+
+            <form (ngSubmit)="guardarLicencia()" #licForm="ngForm">
+
+                <div class="form-group">
+                    <label for="codigo">Código de Licencia *</label>
+                    <input type="text" id="codigo" name="codigo" [(ngModel)]="nuevaLicencia.codigo" required
+                        class="form-control" placeholder="Ej. LIC-2024-001" #codigoInput="ngModel"
+                        [ngClass]="{'is-invalid': codigoInput.invalid && codigoInput.touched}">
+
+                    <!-- Mensaje de error debajo del input -->
+                    <small *ngIf="codigoInput.invalid && codigoInput.touched" style="color: #dc2626; margin-top: 4px;">
+                        El código es requerido.
+                    </small>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fechaInicio">Fecha Inicio *</label>
+                        <input type="date" id="fechaInicio" name="fechaInicio" [(ngModel)]="nuevaLicencia.fechaInicio"
+                            required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="fechaFin">Fecha Fin *</label>
+                        <input type="date" id="fechaFin" name="fechaFin" [(ngModel)]="nuevaLicencia.fechaFin" required
+                            class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="estado">Estado *</label>
+                    <select id="estado" name="estado" [(ngModel)]="nuevaLicencia.estado" required class="form-control">
+                        <option value="Actual">Actual (Vigente)</option>
+                        <option value="Anterior">Anterior (Histórico)</option>
+                    </select>
+                    <small class="text-warning" style="display: block; margin-top: 5px; color: #d97706;">
+                        ⚠️ Si seleccionas "Actual", las demás licencias de esta sede pasarán a "Anterior".
+                    </small>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary" [disabled]="!peluqueriaSeleccionada || !licForm.valid">
+                        {{ licenciaEditandoId ? 'Actualizar Licencia' : 'Guardar Licencia' }}
+                    </button>
+                    <button type="button" *ngIf="licenciaEditandoId" (click)="resetFormulario()" class="btn-cancel">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- COLUMNA DERECHA: BUSCADOR DE PELUQUERÍAS -->
+        <div class="card map-section" style="min-height: 400px;">
+            <h3>Seleccionar Peluquería</h3>
+            <div class="search-box">
+                <input type="text" placeholder="Buscar por nombre o ciudad..." [(ngModel)]="terminoBusqueda"
+                    (input)="filtrarPeluquerias()" class="form-control search-input">
+            </div>
+
+            <div class="peluquerias-list">
+                <div *ngFor="let p of peluqueriasFiltradas" class="peluqueria-item"
+                    [ngClass]="{'selected': peluqueriaSeleccionada?.id === p.id}" (click)="seleccionarPeluqueria(p)">
+                    <div class="info">
+                        <h4>{{ p.nombre }}</h4>
+                        <p>{{ p.ciudad }} - {{ p.barrio }}</p>
+                    </div>
+                    <div class="indicator" *ngIf="peluqueriaSeleccionada?.id === p.id">✅</div>
+                </div>
+                <div *ngIf="peluqueriasFiltradas.length === 0" class="no-results">
+                    No se encontraron sedes.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TABLA DE LICENCIAS (Abajo a todo lo ancho) -->
+    <div class="card table-section" style="margin-top: 20px;" *ngIf="peluqueriaSeleccionada">
+        <h3>Licencias de la Sede: {{ peluqueriaSeleccionada.nombre }}</h3>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Fecha Inicio</th>
+                        <th>Fecha Fin</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let l of licencias">
+                        <td><strong>{{ l.codigo }}</strong></td>
+                        <td>{{ l.fechaInicio | date:'dd/MM/yyyy' }}</td>
+                        <td>{{ l.fechaFin | date:'dd/MM/yyyy' }}</td>
+                        <td>
+                            <span class="badge" [ngClass]="l.estado === 'Actual' ? 'badge-success' : 'badge-secondary'">
+                                {{ l.estado }}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn-icon edit" (click)="editarLicencia(l)" title="Editar">✏️</button>
+                        </td>
+                    </tr>
+                    <tr *ngIf="licencias.length === 0">
+                        <td colspan="5" class="text-center">Esta sede no tiene licencias registradas.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

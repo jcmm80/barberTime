@@ -1,0 +1,141 @@
+.gestor-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+
+  .header-section {
+    margin-bottom: 20px;
+    h2 { color: #1e293b; margin-bottom: 5px; }
+    p { color: #64748b; }
+  }
+
+  .grid-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr; 
+    gap: 20px;
+    align-items: start;
+  }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+    
+    h3 { 
+      margin-top: 0; 
+      margin-bottom: 20px; 
+      color: #0f172a;
+      font-size: 1.2rem;
+      border-bottom: 2px solid #f1f5f9; 
+      padding-bottom: 10px; 
+    }
+  }
+
+  // ESTILOS DEL FORMULARIO
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+
+    label { 
+      font-size: 0.9rem; 
+      margin-bottom: 5px; 
+      font-weight: 600; 
+      color: #334155; 
+    }
+    
+    .form-control {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: all 0.2s;
+      
+      &:focus { 
+        outline: none; 
+        border-color: #3b82f6; 
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); 
+      }
+    }
+
+    // Texto de ayuda específico para categorías
+    .help-text {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    padding: 12px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    &:hover { background-color: #1d4ed8; }
+  }
+
+  // ESTILOS DE LA TABLA
+  .table-responsive {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+
+    th {
+      background-color: #f8fafc;
+      color: #64748b;
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 12px 15px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    td {
+      padding: 15px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #334155;
+      vertical-align: middle;
+    }
+
+    tbody tr {
+      transition: background-color 0.2s;
+      &:hover { background-color: #f8fafc; }
+      &:last-child td { border-bottom: none; }
+    }
+
+    .text-center {
+      text-align: center;
+      color: #94a3b8;
+      font-style: italic;
+      padding: 30px;
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .gestor-container .grid-layout {
+    grid-template-columns: 1fr;
+  }
+}

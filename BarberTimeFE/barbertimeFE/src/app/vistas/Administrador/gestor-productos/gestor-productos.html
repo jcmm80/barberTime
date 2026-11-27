@@ -1,0 +1,99 @@
+<div class="gestor-productos-wrapper">
+  <!-- Título Principal -->
+  <header class="page-header">
+    <h2>Gestión de Productos</h2>
+  </header>
+
+  <div class="layout-container">
+    <!-- COLUMNA IZQUIERDA: Categorías -->
+    <aside class="panel categorias-panel">
+      <h3>Categorías</h3>
+      <ul class="lista-categorias">
+        <li *ngFor="let c of categorias()"
+            [class.selected]="categoriaSeleccionada()?.id === c.id"
+            (click)="seleccionarCategoria(c)">
+          {{ c.descripcion }}
+        </li>
+      </ul>
+      <p *ngIf="categorias().length === 0" class="vacio">
+        No hay categorías registradas.
+      </p>
+    </aside>
+
+    <!-- COLUMNA DERECHA: Productos -->
+    <section class="panel productos-panel">
+      <div *ngIf="categoriaSeleccionada(); else sinCategoria" class="productos-content">
+        
+        <header class="section-header">
+          <h3>Productos en "{{ categoriaSeleccionada()!.descripcion }}"</h3>
+          <button class="btn-agregar" (click)="abrirFormulario()">
+            <span class="icon">+</span> Agregar Producto
+          </button>
+        </header>
+
+        <!-- Tabla de Productos -->
+        <div class="table-responsive" *ngIf="productos().length > 0; else sinProductos">
+          <table class="tabla-productos">
+            <thead>
+              <tr>
+                <th width="50">#</th>
+                <th>Nombre</th>
+                <th width="100">Stock</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of productos(); let i = index">
+                <td>{{ i + 1 }}</td>
+                <td class="nombre-producto">{{ p.nombre }}</td>
+                <td>
+                  <span class="badge-stock" [class.bajo]="p.stock < 5">{{ p.stock }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ng-template #sinProductos>
+          <div class="empty-state">
+            <span class="icon-empty">📦</span>
+            <p>Esta categoría aún no tiene productos.</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <ng-template #sinCategoria>
+        <div class="empty-state">
+          <span class="icon-empty">👈</span>
+          <p>Selecciona una categoría de la izquierda para ver sus productos.</p>
+        </div>
+      </ng-template>
+    </section>
+  </div>
+</div>
+
+<!-- Modal Formulario (Igual que antes) -->
+<div class="modal-backdrop" *ngIf="mostrarFormulario()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Nuevo producto en "{{ categoriaSeleccionada()?.descripcion }}"</h3>
+    </div>
+    <div class="modal-body">
+      <label>
+        Nombre del Producto
+        <input type="text" placeholder="Ej. Coca-Cola 500ml"
+               [ngModel]="nuevoProducto().nombre"
+               (ngModelChange)="nuevoProducto.update(v => ({...v, nombre: $event}))" />
+      </label>
+      <label>
+        Cantidad en Stock
+        <input type="number" min="0"
+               [ngModel]="nuevoProducto().stock"
+               (ngModelChange)="nuevoProducto.update(v => ({...v, stock: +$event}))" />
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancelar" (click)="cancelarFormulario()">Cancelar</button>
+      <button class="btn-guardar" (click)="guardarProducto()">Guardar Producto</button>
+    </div>
+  </div>
+</div>

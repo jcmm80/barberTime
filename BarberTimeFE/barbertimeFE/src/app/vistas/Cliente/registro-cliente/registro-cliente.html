@@ -1,0 +1,84 @@
+<div class="registro-container">
+  <div class="header">
+    <h2>Registro de Cliente</h2>
+    <p>Completa tus datos para agendar citas</p>
+  </div>
+
+  <form #clienteForm="ngForm" (ngSubmit)="guardarCliente(clienteForm)" class="form-grid">
+    
+    <!-- ================= DATOS PERSONALES ================= -->
+    <div class="form-group">
+      <label>Nombres *</label>
+      <input type="text" name="nombre" [(ngModel)]="nuevoCliente.nombre" required #nombre="ngModel" class="form-control" placeholder="Tus nombres">
+      <small class="error" *ngIf="nombre.invalid && nombre.touched">El nombre es obligatorio</small>
+    </div>
+
+    <div class="form-group">
+      <label>Apellidos *</label>
+      <input type="text" name="apellido" [(ngModel)]="nuevoCliente.apellido" required #apellido="ngModel" class="form-control" placeholder="Tus apellidos">
+      <small class="error" *ngIf="apellido.invalid && apellido.touched">El apellido es obligatorio</small>
+    </div>
+
+    <div class="form-group">
+      <label>Identificación *</label>
+      <input type="text" name="identificacion" [(ngModel)]="nuevoCliente.identificacion" required #identificacion="ngModel" class="form-control" placeholder="Cédula o documento">
+      <small class="error" *ngIf="identificacion.invalid && identificacion.touched">La identificación es obligatoria</small>
+    </div>
+
+    <div class="form-group">
+      <label>Fecha de Nacimiento *</label>
+      <input type="date" name="fechaNacimiento" [(ngModel)]="nuevoCliente.fechaNacimiento" required #fechaNacimiento="ngModel" class="form-control">
+      <small class="error" *ngIf="fechaNacimiento.invalid && fechaNacimiento.touched">La fecha es obligatoria</small>
+    </div>
+
+    <!-- ================= DATOS DE LA CUENTA ================= -->
+    <div class="form-group full-width">
+      <label>Nombre de Usuario (Login) *</label>
+      <input type="text" name="login" [(ngModel)]="nuevoCliente.login" required #login="ngModel" class="form-control" placeholder="Ej: juanperez123">
+      <small class="error" *ngIf="login.invalid && login.touched">El usuario es obligatorio para iniciar sesión</small>
+    </div>
+
+    <div class="form-group full-width">
+      <label>Contraseña *</label>
+      <input type="password" name="password" [(ngModel)]="nuevoCliente.password" required #password="ngModel" class="form-control" placeholder="Crea una contraseña segura">
+      <small class="error" *ngIf="password.invalid && password.touched">La contraseña es obligatoria</small>
+    </div>
+
+    <!-- ================= DATOS OPCIONALES ================= -->
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" name="email" [(ngModel)]="nuevoCliente.email" class="form-control" placeholder="ejemplo@gmail.com">
+    </div>
+
+    <div class="form-group">
+      <label>Teléfono</label>
+      <input type="text" name="telefono" [(ngModel)]="nuevoCliente.telefono" class="form-control" placeholder="Tu número de contacto">
+    </div>
+
+    <div class="form-group">
+      <label>Dirección</label>
+      <input type="text" name="direccion" [(ngModel)]="nuevoCliente.direccion" class="form-control" placeholder="Tu dirección">
+    </div>
+
+    <div class="form-group">
+      <label>Tipo de Cabello</label>
+      <input type="text" name="tipoCabello" [(ngModel)]="nuevoCliente.tipoCabello" class="form-control" placeholder="Ej: Rizado, Liso...">
+    </div>
+
+    <!-- ================= MAPA OPCIONAL ================= -->
+    <div class="map-section">
+      <label>Ubicación (Opcional) - Haz clic en el mapa para seleccionar</label>
+      <div id="map-registro" class="map-container"></div>
+      
+      <div class="coords" *ngIf="nuevoCliente.latitud && nuevoCliente.longitud">
+        <small>📍 Lat: {{ nuevoCliente.latitud | number:'1.4-4' }} | Lng: {{ nuevoCliente.longitud | number:'1.4-4' }}</small>
+      </div>
+    </div>
+
+    <!-- BOTÓN DE GUARDAR -->
+    <div class="form-actions">
+      <button type="submit" class="btn-primary" [disabled]="clienteForm.invalid">Registrar Cliente</button>
+    </div>
+
+  </form>
+</div>

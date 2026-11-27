@@ -1,0 +1,100 @@
+.registro-container {
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 30px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  font-family: 'Segoe UI', sans-serif;
+
+  .header {
+    text-align: center;
+    margin-bottom: 30px;
+    h2 { margin: 0; color: #1e293b; }
+    p { margin: 5px 0 0; color: #64748b; }
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+
+    label { font-weight: 600; color: #475569; margin-bottom: 8px; font-size: 0.9rem; }
+    
+    .form-control {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+
+      &:focus {
+        outline: none;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+      }
+    }
+
+    .error {
+      color: #ef4444;
+      font-size: 0.8rem;
+      margin-top: 5px;
+    }
+  }
+
+  .map-section {
+    grid-column: span 2; // Ocupa todo el ancho
+    margin-top: 10px;
+
+    label { font-weight: 600; color: #475569; display: block; margin-bottom: 8px; }
+    
+    .map-container {
+      height: 300px;
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      z-index: 1; // Importante para que no se superponga con otros elementos
+    }
+
+    .coords {
+      margin-top: 8px;
+      color: #4f46e5;
+      font-weight: 500;
+    }
+  }
+
+  .form-actions {
+    grid-column: span 2;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+
+    .btn-primary {
+      background: #4f46e5;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+
+      &:hover:not(:disabled) { background: #4338ca; }
+      &:disabled { background: #cbd5e1; cursor: not-allowed; }
+    }
+  }
+}
+
+/* Responsive para móviles */
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+    .map-section, .form-actions { grid-column: span 1; }
+  }
+}

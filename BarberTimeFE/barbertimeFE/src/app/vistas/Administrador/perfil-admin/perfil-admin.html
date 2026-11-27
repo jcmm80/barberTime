@@ -1,0 +1,178 @@
+<div class="perfil-container">
+  
+  <div class="header-section">
+    <h2>Mi Perfil</h2>
+    <p>Información de tu cuenta y de la sede que administras.</p>
+  </div>
+
+  <!-- Mensajes de Alerta -->
+  <div *ngIf="mensajeExito" class="alert success">✅ {{ mensajeExito }}</div>
+  <div *ngIf="mensajeError" class="alert error">⚠️ {{ mensajeError }}</div>
+
+  <div class="perfil-layout" *ngIf="!cargando; else loading">
+    
+    <!-- TARJETA PRINCIPAL DEL USUARIO -->
+    <div class="profile-card" *ngIf="datosAdmin">
+      
+      <!-- HEADER: Avatar y Botón de Editar -->
+      <div class="profile-header">
+        <div class="avatar-large">
+          {{ datosAdmin.nombre?.charAt(0) || 'A' }}{{ datosAdmin.apellido?.charAt(0) || 'D' }}
+        </div>
+        <div class="header-info">
+          <h3>{{ datosAdmin.nombre }} {{ datosAdmin.apellido }}</h3>
+          <span class="role-badge">Administrador</span>
+        </div>
+        <button class="btn-edit" (click)="activarEdicion()" *ngIf="!modoEdicion">
+          ✏️ Editar Perfil
+        </button>
+      </div>
+
+      <!-- CUERPO: Modo Lectura -->
+      <div class="profile-body" *ngIf="!modoEdicion">
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="icon">🆔</span>
+            <div class="info-text">
+              <span class="label">ID Usuario</span>
+              <span class="value">#{{ datosAdmin.id }}</span>
+            </div>
+          </div>
+          
+          <div class="info-item">
+            <span class="icon">👤</span>
+            <div class="info-text">
+              <span class="label">Usuario (Login)</span>
+              <span class="value">{{ datosAdmin.login || 'No registrado' }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="icon">📧</span>
+            <div class="info-text">
+              <span class="label">Correo Electrónico</span>
+              <span class="value">{{ datosAdmin.email || 'No registrado' }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="icon">📱</span>
+            <div class="info-text">
+              <span class="label">Teléfono</span>
+              <span class="value">{{ datosAdmin.telefono || 'No registrado' }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="icon">🏷️</span>
+            <div class="info-text">
+              <span class="label">Código de Empleado</span>
+              <span class="value code-value">{{ datosAdmin.codigo || 'N/A' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUERPO: Modo Edición -->
+      <div class="profile-body edit-mode" *ngIf="modoEdicion">
+        <form (ngSubmit)="guardarCambios()" class="edit-form">
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nombre</label>
+              <input type="text" [(ngModel)]="adminEditado.nombre" name="nombre" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label>Apellido</label>
+              <input type="text" [(ngModel)]="adminEditado.apellido" name="apellido" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Usuario (Login)</label>
+              <input type="text" [(ngModel)]="adminEditado.login" name="login" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label>Correo Electrónico</label>
+              <input type="email" [(ngModel)]="adminEditado.email" name="email" class="form-control">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Teléfono</label>
+              <input type="text" [(ngModel)]="adminEditado.telefono" name="telefono" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Código Empleado</label>
+              <input type="text" [(ngModel)]="adminEditado.codigo" name="codigo" class="form-control">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Nueva Contraseña <small>(Dejar en blanco para no cambiar)</small></label>
+            <input type="password" [(ngModel)]="adminEditado.password" name="password" class="form-control" placeholder="••••••••">
+          </div>
+
+          <div class="edit-actions">
+            <button type="submit" class="btn-save">💾 Guardar Cambios</button>
+            <button type="button" class="btn-cancel" (click)="cancelarEdicion()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- TARJETA DE LA PELUQUERÍA -->
+    <div class="sede-card" *ngIf="peluqueria; else noSede">
+      <div class="sede-header">
+        <div class="icon-box">🏢</div>
+        <div>
+          <h3>Información de la Sede</h3>
+          <span class="badge" [ngClass]="peluqueria.estado === 'ACTIVA' ? 'badge-success' : 'badge-secondary'">
+            {{ peluqueria.estado }}
+          </span>
+        </div>
+      </div>
+
+      <div class="sede-body">
+        <h4 class="sede-nombre">{{ peluqueria.nombre }}</h4>
+        
+        <div class="sede-grid">
+          <div class="sede-item">
+            <span class="label">Razón Social</span>
+            <span class="value">{{ peluqueria.razonSocial }}</span>
+          </div>
+          <div class="sede-item">
+            <span class="label">Ubicación</span>
+            <span class="value">📍 {{ peluqueria.ciudad }} - {{ peluqueria.barrio }}</span>
+          </div>
+          <div class="sede-item">
+            <span class="label">Teléfono Sede</span>
+            <span class="value">📞 {{ peluqueria.telefono }}</span>
+          </div>
+          <div class="sede-item">
+            <span class="label">Horario</span>
+            <span class="value">🕒 {{ peluqueria.horarioApertura.substring(0,5) }} - {{ peluqueria.horarioCierre.substring(0,5) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noSede>
+      <div class="sede-card empty">
+        <p>No tienes una sede asignada en este momento.</p>
+      </div>
+    </ng-template>
+
+  </div>
+
+  <ng-template #loading>
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Cargando información...</p>
+    </div>
+  </ng-template>
+
+</div>

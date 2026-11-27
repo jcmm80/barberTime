@@ -1,0 +1,121 @@
+<div class="gestor-wrapper">
+  <header class="page-header">
+    <h2>Entrada de Productos (Compras)</h2>
+  </header>
+
+  <div class="layout-grid">
+    <!-- SECCIÓN IZQUIERDA: Formulario de selección -->
+    <section class="panel formulario-panel">
+      <h3>1. Datos de la Compra</h3>
+      
+      <label class="form-group">
+        Proveedor:
+        <select [ngModel]="proveedorSeleccionado()" 
+                (ngModelChange)="proveedorSeleccionado.set($event)" 
+                class="form-control">
+          <option [ngValue]="null">-- Seleccione un Proveedor --</option>
+          <option *ngFor="let p of proveedores()" [ngValue]="p.id">{{ p.nombre }}</option>
+        </select>
+      </label>
+
+      <hr>
+
+      <h3>2. Agregar Productos</h3>
+      <div class="fila-inputs">
+        <label class="form-group">
+          Categoría:
+          <select [ngModel]="categoriaSeleccionada()" 
+                  (ngModelChange)="categoriaSeleccionada.set($event); onCategoriaChange()"
+                  class="form-control">
+            <option [ngValue]="null">-- Seleccione --</option>
+            <option *ngFor="let c of categorias()" [ngValue]="c.id">{{ c.descripcion }}</option>
+          </select>
+        </label>
+
+        <label class="form-group">
+          Producto:
+          <select [ngModel]="productoSeleccionado()" 
+                  (ngModelChange)="productoSeleccionado.set($event)"
+                  [disabled]="!categoriaSeleccionada()"
+                  class="form-control">
+            <option [ngValue]="null">-- Seleccione --</option>
+            <option *ngFor="let p of productos()" [ngValue]="p.id">{{ p.nombre }}</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="fila-inputs">
+        <label class="form-group">
+          Cantidad:
+          <input type="number" min="1" 
+                 [ngModel]="cantidadItem()" 
+                 (ngModelChange)="cantidadItem.set(+$event)"
+                 class="form-control">
+        </label>
+
+        <label class="form-group">
+          Precio Unitario (Costo):
+          <input type="number" min="1" 
+                 [ngModel]="precioCompraItem()" 
+                 (ngModelChange)="precioCompraItem.set(+$event)"
+                 class="form-control">
+        </label>
+      </div>
+
+      <button class="btn-agregar-item" 
+              (click)="agregarAlCarrito()"
+              [disabled]="!productoSeleccionado()">
+        + Añadir a la lista
+      </button>
+    </section>
+
+    <!-- SECCIÓN DERECHA: Carrito / Detalles -->
+    <section class="panel carrito-panel">
+      <h3>3. Resumen de Compra</h3>
+      
+      <div class="table-responsive" *ngIf="carrito().length > 0; else carritoVacio">
+        <table class="tabla-datos">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Cant.</th>
+              <th>Precio</th>
+              <th>Subtotal</th>
+              <th width="50"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of carrito(); let i = index">
+              <td>{{ item.productoNombre }}</td>
+              <td>{{ item.cantidad }}</td>
+              <td>{{ item.precioCompra | currency }}</td>
+              <td>{{ (item.cantidad * item.precioCompra) | currency }}</td>
+              <td>
+                <button class="btn-eliminar" (click)="removerDelCarrito(i)">✖</button>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" class="text-right font-bold">TOTAL:</td>
+              <td colspan="2" class="font-bold total-text">{{ totalCompra() | currency }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <ng-template #carritoVacio>
+        <div class="empty-state">
+          <p>No has agregado productos a la compra.</p>
+        </div>
+      </ng-template>
+
+      <div class="acciones-finales" *ngIf="carrito().length > 0">
+        <button class="btn-guardar" 
+                (click)="guardarCompra()" 
+                [disabled]="!proveedorSeleccionado()">
+          Guardar Compra y Actualizar Stock
+        </button>
+      </div>
+    </section>
+  </div>
+</div>
